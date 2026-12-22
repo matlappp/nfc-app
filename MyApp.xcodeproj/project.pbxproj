@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		C1A5000000000000000000AC /* ClaspShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C1A5000000000000000000A2 /* ClaspShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C1A5000000000000000000BC /* ClaspSchedule.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C1A5000000000000000000B2 /* ClaspSchedule.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -18,25 +19,32 @@
 			remoteGlobalIDString = C1A5000000000000000000A1;
 			remoteInfo = ClaspShield;
 		};
+		C1A5000000000000000000BD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C1A5000000000000000000B1;
+			remoteInfo = ClaspSchedule;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		C1A5000000000000000000AB /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
 			dstPath = "";
-			dstSubfolderSpec = 13;
+			dstSubfolder = PlugIns;
 			files = (
 				C1A5000000000000000000AC /* ClaspShield.appex in Embed Foundation Extensions */,
+				C1A5000000000000000000BC /* ClaspSchedule.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* MyApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1A5000000000000000000A2 /* ClaspShield.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ClaspShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1A5000000000000000000B2 /* ClaspSchedule.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ClaspSchedule.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -47,12 +55,42 @@
 			);
 			target = C1A5000000000000000000A1 /* ClaspShield */;
 		};
+		C1A5000000000000000000B4 /* Exceptions for "ClaspSchedule" folder in "ClaspSchedule" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = C1A5000000000000000000B1 /* ClaspSchedule */;
+		};
+		C1A5000000000000000000C1 /* Exceptions for "MyApp" folder in "MyApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 000000000000000100000000 /* MyApp */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		000000000000000000000010 /* MyApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C1A5000000000000000000C1 /* Exceptions for "MyApp" folder in "MyApp" target */,
+			);
 			path = MyApp;
+			sourceTree = "<group>";
+		};
+		C1A5000000000000000000B3 /* ClaspSchedule */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				C1A5000000000000000000B4 /* Exceptions for "ClaspSchedule" folder in "ClaspSchedule" target */,
+			);
+			path = ClaspSchedule;
+			sourceTree = "<group>";
+		};
+		C1A5000000000000000000C0 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		C1A5000000000000000000A3 /* ClaspShield */ = {
@@ -76,6 +114,11 @@
 			files = (
 			);
 		};
+		C1A5000000000000000000B6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -83,7 +126,9 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000010 /* MyApp */,
+				C1A5000000000000000000C0 /* Shared */,
 				C1A5000000000000000000A3 /* ClaspShield */,
+				C1A5000000000000000000B3 /* ClaspSchedule */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -93,6 +138,7 @@
 			children = (
 				000000000000000000000120 /* MyApp.app */,
 				C1A5000000000000000000A2 /* ClaspShield.appex */,
+				C1A5000000000000000000B2 /* ClaspSchedule.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -113,9 +159,11 @@
 			);
 			dependencies = (
 				C1A5000000000000000000AE /* PBXTargetDependency */,
+				C1A5000000000000000000BE /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* MyApp */,
+				C1A5000000000000000000C0 /* Shared */,
 			);
 			name = MyApp;
 			productName = MyApp;
@@ -140,6 +188,25 @@
 			productReference = C1A5000000000000000000A2 /* ClaspShield.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C1A5000000000000000000B1 /* ClaspSchedule */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1A5000000000000000000B8 /* Build configuration list for PBXNativeTarget "ClaspSchedule" */;
+			buildPhases = (
+				C1A5000000000000000000B5 /* Sources */,
+				C1A5000000000000000000B6 /* Frameworks */,
+				C1A5000000000000000000B7 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				C1A5000000000000000000B3 /* ClaspSchedule */,
+				C1A5000000000000000000C0 /* Shared */,
+			);
+			name = ClaspSchedule;
+			productName = ClaspSchedule;
+			productReference = C1A5000000000000000000B2 /* ClaspSchedule.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -154,6 +221,9 @@
 						CreatedOnToolsVersion = 26.3;
 					};
 					C1A5000000000000000000A1 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					C1A5000000000000000000B1 = {
 						CreatedOnToolsVersion = 27.1;
 					};
 				};
@@ -174,6 +244,7 @@
 			targets = (
 				000000000000000100000000 /* MyApp */,
 				C1A5000000000000000000A1 /* ClaspShield */,
+				C1A5000000000000000000B1 /* ClaspSchedule */,
 			);
 		};
 /* End PBXProject section */
@@ -185,6 +256,11 @@
 			);
 		};
 		C1A5000000000000000000A7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		C1A5000000000000000000B7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -202,6 +278,11 @@
 			files = (
 			);
 		};
+		C1A5000000000000000000B5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -210,6 +291,11 @@
 			target = C1A5000000000000000000A1 /* ClaspShield */;
 			targetProxy = C1A5000000000000000000AD /* PBXContainerItemProxy */;
 		};
+		C1A5000000000000000000BE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C1A5000000000000000000B1 /* ClaspSchedule */;
+			targetProxy = C1A5000000000000000000BD /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -217,6 +303,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP_IDENTIFIER = "group.devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).MyApp";
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -287,6 +374,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP_IDENTIFIER = "group.devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).MyApp";
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
@@ -356,15 +444,21 @@
 				DEVELOPMENT_TEAM = 62FPWR4D43;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MyApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Clasp;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Clasp reads your Clasp card to lock and unlock your apps.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo for your session post.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -399,15 +493,21 @@
 				DEVELOPMENT_TEAM = 62FPWR4D43;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = MyApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Clasp;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NFCReaderUsageDescription = "Clasp reads your Clasp card to lock and unlock your apps.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take a photo for your session post.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
@@ -493,6 +593,68 @@
 			};
 			name = Release;
 		};
+		C1A5000000000000000000B9 /* Debug configuration for PBXNativeTarget "ClaspSchedule" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ClaspSchedule/ClaspSchedule.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 62FPWR4D43;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ClaspSchedule/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ClaspSchedule;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).MyApp.ClaspSchedule";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C1A5000000000000000000BA /* Release configuration for PBXNativeTarget "ClaspSchedule" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ClaspSchedule/ClaspSchedule.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 62FPWR4D43;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ClaspSchedule/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ClaspSchedule;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).MyApp.ClaspSchedule";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -517,6 +679,14 @@
 			buildConfigurations = (
 				C1A5000000000000000000A9 /* Debug configuration for PBXNativeTarget "ClaspShield" */,
 				C1A5000000000000000000AA /* Release configuration for PBXNativeTarget "ClaspShield" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		C1A5000000000000000000B8 /* Build configuration list for PBXNativeTarget "ClaspSchedule" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1A5000000000000000000B9 /* Debug configuration for PBXNativeTarget "ClaspSchedule" */,
+				C1A5000000000000000000BA /* Release configuration for PBXNativeTarget "ClaspSchedule" */,
 			);
 			defaultConfigurationName = Release;
 		};

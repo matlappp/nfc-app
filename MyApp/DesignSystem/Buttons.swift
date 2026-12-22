@@ -31,8 +31,30 @@ struct ClaspSecondaryButtonStyle: ButtonStyle {
     }
 }
 
+/// Small filled capsule for an action inside a row, like Join.
+struct ClaspCompactButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .appText(.callout)
+            .fontWeight(.semibold)
+            .foregroundStyle(Color.actionOnPrimary)
+            .padding(.horizontal, Spacing.m)
+            .frame(minHeight: 34)
+            .background(Color.actionPrimary, in: .capsule)
+            .opacity(isEnabled ? 1 : 0.35)
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+    }
+}
+
 extension ButtonStyle where Self == ClaspPrimaryButtonStyle {
     static var claspPrimary: Self { .init() }
+}
+
+extension ButtonStyle where Self == ClaspCompactButtonStyle {
+    static var claspCompact: Self { .init() }
 }
 
 extension ButtonStyle where Self == ClaspSecondaryButtonStyle {
@@ -41,7 +63,7 @@ extension ButtonStyle where Self == ClaspSecondaryButtonStyle {
 
 #Preview {
     VStack(spacing: Spacing.s) {
-        Button("Clasp now") {}
+        Button("Lock in now") {}
             .buttonStyle(.claspPrimary)
         Button("Later") {}
             .buttonStyle(.claspSecondary)

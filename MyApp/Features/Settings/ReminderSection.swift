@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The daily "time to clasp" reminder: on or off, and when.
+/// The daily "time to lock in" reminder: on or off, and when.
 struct ReminderSection: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(AppStorageKey.reminderEnabled) private var isEnabled = false
@@ -17,7 +17,7 @@ struct ReminderSection: View {
         } header: {
             Text("Reminders")
         } footer: {
-            Text("A nudge to clasp your phone at the same time each day.")
+            Text("A nudge to lock in at the same time each day.")
         }
         .onChange(of: minutes) {
             guard isEnabled else { return }

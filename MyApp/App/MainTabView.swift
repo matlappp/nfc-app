@@ -1,25 +1,35 @@
 import SwiftUI
 
-enum AppTab: Hashable {
-    case home, social, stats, settings
+enum AppTab: String, Hashable {
+    case home, schedules, feed, stats
+
+    /// Home, or in debug builds the tab named by `-ClaspTab <name>` at launch, for screenshots.
+    static var initial: AppTab {
+        #if DEBUG
+        if let name = UserDefaults.standard.string(forKey: "ClaspTab"), let tab = AppTab(rawValue: name) {
+            return tab
+        }
+        #endif
+        return .home
+    }
 }
 
 struct MainTabView: View {
-    @State private var selection: AppTab = .home
+    @State private var selection = AppTab.initial
 
     var body: some View {
         TabView(selection: $selection) {
             Tab("Home", systemImage: "circle.circle", value: AppTab.home) {
                 HomeView()
             }
-            Tab("Social", systemImage: "person.2", value: AppTab.social) {
-                SocialView()
+            Tab("Schedules", systemImage: "calendar", value: AppTab.schedules) {
+                SchedulesView()
+            }
+            Tab("Feed", systemImage: "person.2", value: AppTab.feed) {
+                FeedView()
             }
             Tab("Stats", systemImage: "chart.bar", value: AppTab.stats) {
                 StatsView()
-            }
-            Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
-                SettingsView()
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)

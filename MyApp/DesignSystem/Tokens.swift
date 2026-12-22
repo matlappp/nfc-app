@@ -29,8 +29,9 @@ extension Color {
     static let surfaceRaised = Color(uiColor: .secondarySystemBackground)
     static let lineSubtle = Color(uiColor: .separator)
 
-    /// Fill for primary actions and the clasped ring.
-    static let actionPrimary = Color.primary
+    /// Fill for primary actions, selected tiles and the card. A solid color rather than `Color.primary`,
+    /// which turns a vibrant gray on glass, as in a sheet at half height.
+    static let actionPrimary = Color(uiColor: .label)
     /// Text and icons on top of `actionPrimary`.
     static let actionOnPrimary = Color(uiColor: .systemBackground)
     /// Faint fill for chips and avatars. Reads on both base and raised surfaces.

@@ -14,8 +14,11 @@ nonisolated enum AppConfig {
     /// `clasp://card/<card ID>` links always work.
     static let cardHosts: Set<String> = []
 
-    /// Emergency releases allowed each calendar month.
+    /// Emergency unlocks allowed each calendar month.
     static let emergencyReleasesPerMonth = 3
+
+    /// iOS watches a limited number of schedules for an app (an overnight one counts twice), so Clasp caps them.
+    static let maximumSchedules = 8
 
     /// "1.0 (1)"
     static var version: String {

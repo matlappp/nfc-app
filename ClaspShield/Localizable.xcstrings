@@ -1,16 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ is clasped" : {
-
-    },
-    "Clasped" : {
+    "%@ is locked" : {
 
     },
     "Close" : {
 
     },
-    "Tap your Clasp card to release your apps." : {
+    "Locked" : {
+
+    },
+    "Tap your Clasp card to unlock your apps." : {
 
     }
   },

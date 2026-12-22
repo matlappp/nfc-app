@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(ClaspController.self) private var clasp
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
     @Query private var cards: [PairedCard]
     @Query private var modes: [BlockMode]
@@ -11,12 +12,14 @@ struct SettingsView: View {
     @AppStorage(AppStorageKey.strictMode) private var strictMode = false
     @AppStorage(AppStorageKey.haptics) private var haptics = true
     @AppStorage(AppStorageKey.appearance) private var appearance: Appearance = .system
+    @AppStorage(AppStorageKey.displayName) private var displayName = ""
     @State private var showsHowItWorks = false
     @State private var showsEraseConfirmation = false
 
     var body: some View {
         NavigationStack {
             Form {
+                profileSection
                 claspSection
                 blockingSection
                 ReminderSection()
@@ -26,6 +29,12 @@ struct SettingsView: View {
                 aboutSection
             }
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
             .sheet(isPresented: $showsHowItWorks) {
                 HowItWorksView()
             }
@@ -34,16 +43,28 @@ struct SettingsView: View {
                     clasp.eraseAllData()
                 }
             } message: {
-                Text("This removes your sessions, cards, modes and settings. It can't be undone.")
+                Text("This removes your sessions, posts, cards, modes, schedules and settings. It can't be undone.")
             }
             .onChange(of: strictMode) {
-                // Apply right away if a session is running.
+                // Apply right away to a session or schedule that's running.
                 clasp.refresh()
             }
         }
     }
 
     // MARK: - Sections
+
+    private var profileSection: some View {
+        Section {
+            TextField("Your name", text: $displayName)
+                .textContentType(.name)
+                .submitLabel(.done)
+        } header: {
+            Text("Profile")
+        } footer: {
+            Text("Friends see this on your posts and the leaderboard.")
+        }
+    }
 
     private var claspSection: some View {
         Section {
@@ -81,14 +102,14 @@ struct SettingsView: View {
                 }
             }
             Toggle("Strict mode", isOn: $strictMode)
-                .disabled(clasp.isClasped && strictMode)
-            LabeledContent("Emergency releases") {
+                .disabled(clasp.isLockedIn && strictMode)
+            LabeledContent("Emergency unlocks") {
                 Text("\(clasp.emergencyReleasesLeft) of \(AppConfig.emergencyReleasesPerMonth) left")
             }
         } header: {
             Text("Blocking")
         } footer: {
-            Text("Strict mode stops apps from being deleted while you're clasped, Clasp included. Emergency releases unlock without your card and refill on the 1st of each month.")
+            Text("Strict mode stops apps from being deleted while you're locked in, Clasp included. Emergency unlocks work without your card and refill on the 1st of each month.")
         }
     }
 
@@ -122,10 +143,10 @@ struct SettingsView: View {
             Button("Erase all data", role: .destructive) {
                 showsEraseConfirmation = true
             }
-            .disabled(clasp.isClasped)
+            .disabled(clasp.isLockedIn)
         } footer: {
-            if clasp.isClasped {
-                Text("Release Clasp before erasing data.")
+            if clasp.isLockedIn {
+                Text("Unlock before erasing data.")
             }
         }
     }

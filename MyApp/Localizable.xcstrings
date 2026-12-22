@@ -1,8 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ clasped this week" : {
-
+    "%@ at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ at %2$@"
+          }
+        }
+      }
     },
     "%@ less than the %lld days before" : {
       "localizations" : {
@@ -20,6 +27,22 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ more than the %2$lld days before"
+          }
+        }
+      }
+    },
+    "%@ on" : {
+
+    },
+    "%@ saved since you started" : {
+
+    },
+    "%@ schedule · until %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ schedule · until %2$@"
           }
         }
       }
@@ -44,12 +67,52 @@
         }
       }
     },
+    "%@ with %@ · since %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ with %2$@ · since %3$@"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@, ending the next morning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@, ending the next morning"
+          }
+        }
+      }
+    },
     "%@ · since %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · since %2$@"
+          }
+        }
+      }
+    },
+    "%@ – %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ – %2$@"
           }
         }
       }
@@ -80,16 +143,28 @@
     "7 days" : {
 
     },
-    "A mode is a set of apps to shield. Make one for work and one for bedtime, then pick it on Home." : {
+    "A mode is a set of apps to lock. Make one for work and one for bedtime, then pick it on Home." : {
 
     },
-    "A nudge to clasp your phone at the same time each day." : {
+    "A nudge to lock in at the same time each day." : {
 
     },
     "About" : {
 
     },
     "Access is off. You can turn it on later in Settings." : {
+
+    },
+    "Add another" : {
+
+    },
+    "Add photo" : {
+
+    },
+    "Afternoon lock-in" : {
+
+    },
+    "Allow Screen Time" : {
 
     },
     "Allow Screen Time access" : {
@@ -113,10 +188,10 @@
     "Best streak" : {
 
     },
-    "Better together" : {
+    "Blocking" : {
 
     },
-    "Blocking" : {
+    "By category" : {
 
     },
     "Cancel" : {
@@ -131,19 +206,28 @@
     "Cards" : {
 
     },
+    "Category" : {
+
+    },
     "Change apps" : {
 
     },
     "Choose apps" : {
 
     },
-    "Choose the apps and websites Clasp shields." : {
+    "Choose apps to lock" : {
 
     },
-    "Choose the apps this mode shields." : {
+    "Choose at least one app." : {
 
     },
-    "Choose the apps, categories and websites to shield. Social and games are a good place to start." : {
+    "Choose the apps and websites Clasp locks." : {
+
+    },
+    "Choose the apps to lock." : {
+
+    },
+    "Choose the apps, categories and websites to lock. Social and games are a good place to start." : {
 
     },
     "Circle" : {
@@ -167,37 +251,19 @@
     "Clasp card, paired" : {
 
     },
-    "Clasp needs Screen Time to shield apps" : {
+    "Clasp locks the apps that pull you in. They stay locked until you tap your card again." : {
+
+    },
+    "Clasp needs Screen Time access to lock apps." : {
 
     },
     "Clasp needs an iPhone that can read NFC." : {
 
     },
-    "Clasp now" : {
-
-    },
-    "Clasp now to try it. Your apps stay shut until you tap your card again." : {
-
-    },
-    "Clasp shields the apps that pull you in. They stay shut until you tap your card again." : {
-
-    },
     "Clasp tracks it for you. Change it any time in Settings." : {
 
     },
-    "Clasp uses Screen Time to shield the apps you choose. Apple keeps your choices private, even from Clasp." : {
-
-    },
-    "Clasp your phone and your time shows up here." : {
-
-    },
-    "Clasped" : {
-
-    },
-    "Clasped for %@" : {
-
-    },
-    "Clasped." : {
+    "Clasp uses Screen Time to lock the apps you choose. Apple keeps your choices private, even from Clasp." : {
 
     },
     "Contact support" : {
@@ -207,6 +273,9 @@
 
     },
     "Couldn't read your card" : {
+
+    },
+    "Creative" : {
 
     },
     "Daily goal" : {
@@ -221,31 +290,43 @@
     "Day" : {
 
     },
+    "Delete schedule" : {
+
+    },
+    "Delete this schedule?" : {
+
+    },
+    "Details, like pages read or problems solved" : {
+
+    },
     "Disabled" : {
 
     },
     "Done" : {
 
     },
-    "Edit" : {
-
-    },
     "Edit %@" : {
 
     },
-    "Edit your name" : {
+    "Edit post" : {
 
     },
     "Emergency" : {
 
     },
-    "Emergency release · %lld left" : {
+    "Emergency unlock · %lld left" : {
 
     },
-    "Emergency releases" : {
+    "Emergency unlocks" : {
 
     },
-    "Emergency releases unlock your apps without your card. You get %lld each month." : {
+    "Emergency unlocks work without your card. You get %lld each month." : {
+
+    },
+    "Ended with an emergency unlock" : {
+
+    },
+    "Ends" : {
 
     },
     "Erase all Clasp data?" : {
@@ -254,13 +335,34 @@
     "Erase all data" : {
 
     },
+    "Evening lock-in" : {
+
+    },
+    "Every day" : {
+
+    },
+    "Feed" : {
+
+    },
     "Finish setting up from Home whenever you're ready." : {
 
     },
     "Focus" : {
 
     },
-    "Friends see this on the leaderboard." : {
+    "Focus time" : {
+
+    },
+    "For %@" : {
+
+    },
+    "Friends" : {
+
+    },
+    "Friends here are samples until Clasp has accounts." : {
+
+    },
+    "Friends see this on your posts and the leaderboard." : {
 
     },
     "Get a Clasp card" : {
@@ -287,13 +389,20 @@
     "Hold your Clasp card near the top of your iPhone." : {
 
     },
-    "Hold your card near to release" : {
+    "Hold your card near your iPhone to lock %@. Your session shows up next to %@'s." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Hold your card near your iPhone to lock %1$@. Your session shows up next to %2$@'s."
+          }
+        }
+      }
+    },
+    "Hold your card near your iPhone to lock in." : {
 
     },
-    "Hold your card near your iPhone to clasp." : {
-
-    },
-    "Hold your card near your iPhone to release." : {
+    "Hold your card near your iPhone to unlock." : {
 
     },
     "Hold your card near your iPhone. Those apps lock." : {
@@ -303,6 +412,9 @@
 
     },
     "Home" : {
+
+    },
+    "Homework" : {
 
     },
     "Hours" : {
@@ -317,25 +429,46 @@
     "I don't have a card yet" : {
 
     },
-    "I'm using Clasp to spend less time on my phone. Want to join me?" : {
+    "I'm using Clasp to spend less time on my phone. Want to lock in with me?" : {
 
     },
     "If you really need out" : {
 
     },
-    "Invite a friend and keep each other off your phones." : {
+    "Invite friends" : {
 
     },
-    "Invite friends" : {
+    "Join" : {
+
+    },
+    "Join %@" : {
+
+    },
+    "Join %@?" : {
+
+    },
+    "Join an open session to lock in together. Solo sessions can't be joined." : {
+
+    },
+    "Keep it private" : {
 
     },
     "Keep the card somewhere you'd have to get up for." : {
 
     },
-    "Keep your card somewhere you'd have to get up for, like by the front door. While you're clasped, your last card can't be removed." : {
+    "Keep your card somewhere you'd have to get up for, like by the front door. While you're locked in, your last card can't be removed." : {
+
+    },
+    "Kudos" : {
 
     },
     "Later" : {
+
+    },
+    "Leaderboard" : {
+
+    },
+    "Left" : {
 
     },
     "Less phone.\nMore life." : {
@@ -344,7 +477,55 @@
     "Light" : {
 
     },
+    "Lock in now" : {
+
+    },
+    "Lock in now to try it. Your apps stay locked until you tap your card again." : {
+
+    },
+    "Lock in with %@" : {
+
+    },
+    "Lock in with your card, or set a schedule, and your time shows up here." : {
+
+    },
+    "Lock your apps on a schedule" : {
+
+    },
+    "Locked by a schedule" : {
+
+    },
+    "Locked in" : {
+
+    },
+    "Locked in now" : {
+
+    },
+    "Locked in since %@" : {
+
+    },
+    "Locked in with %@" : {
+
+    },
+    "Locked in." : {
+
+    },
+    "Locked until %@" : {
+
+    },
+    "Locking now, until %@" : {
+
+    },
+    "Locking now. Unlock it with your card to change it." : {
+
+    },
+    "Locks" : {
+
+    },
     "Longest" : {
+
+    },
+    "Make it at least %lld minutes long." : {
 
     },
     "Meals" : {
@@ -362,10 +543,39 @@
     "More than one card found. Hold just one." : {
 
     },
+    "Morning lock-in" : {
+
+    },
     "Name" : {
 
     },
     "New mode" : {
+
+    },
+    "New schedule" : {
+
+    },
+    "Next: %@ at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next: %1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "Next: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Night lock-in" : {
 
     },
     "No apps chosen" : {
@@ -380,10 +590,28 @@
     "No cards paired yet." : {
 
     },
-    "No emergency releases left" : {
+    "No category" : {
+
+    },
+    "No days" : {
+
+    },
+    "No emergency unlocks left" : {
+
+    },
+    "No friends locked in" : {
 
     },
     "No sessions yet" : {
+
+    },
+    "Nobody's locked in right now." : {
+
+    },
+    "None" : {
+
+    },
+    "Not locked in" : {
 
     },
     "Not now" : {
@@ -410,6 +638,15 @@
     "Opens the mode so you can choose apps." : {
 
     },
+    "Opens the schedule." : {
+
+    },
+    "Opens the session so you can describe or post it." : {
+
+    },
+    "Other" : {
+
+    },
     "Pair a card" : {
 
     },
@@ -422,16 +659,34 @@
     "Pair your Clasp card first." : {
 
     },
+    "Pair your card" : {
+
+    },
     "Paired %@" : {
 
     },
     "Period" : {
 
     },
-    "Pick what this mode shields" : {
+    "Photo" : {
+
+    },
+    "Pick at least one day." : {
+
+    },
+    "Pick the apps %@ locks." : {
+
+    },
+    "Pick the days and times. Clasp locks your apps on its own, even when it's closed. Tap your card to unlock early." : {
 
     },
     "Pick your distractions" : {
+
+    },
+    "Post" : {
+
+    },
+    "Posted" : {
 
     },
     "Preferences" : {
@@ -440,28 +695,19 @@
     "Privacy Policy" : {
 
     },
+    "Profile" : {
+
+    },
     "Rate Clasp" : {
 
     },
     "Reading" : {
 
     },
+    "Ready to lock in" : {
+
+    },
     "Recent" : {
-
-    },
-    "Release" : {
-
-    },
-    "Release Clasp before erasing data." : {
-
-    },
-    "Release Clasp to change this mode." : {
-
-    },
-    "Release without your card?" : {
-
-    },
-    "Released." : {
 
     },
     "Remind me" : {
@@ -473,28 +719,76 @@
     "Remove" : {
 
     },
+    "Remove from feed" : {
+
+    },
+    "Remove photo" : {
+
+    },
     "Rename" : {
 
     },
     "Rename card" : {
 
     },
+    "Rest" : {
+
+    },
     "Save" : {
+
+    },
+    "Scan to lock in" : {
+
+    },
+    "Scan to unlock" : {
+
+    },
+    "Scan to unlock early" : {
 
     },
     "Scans a card to pair it." : {
 
     },
-    "Scans your card, then shields your apps." : {
+    "Scans your card, then locks your apps." : {
 
     },
     "Scans your card, then unlocks your apps." : {
+
+    },
+    "Schedule" : {
+
+    },
+    "Scheduled" : {
+
+    },
+    "Schedules" : {
+
+    },
+    "Schedules aren't running" : {
+
+    },
+    "Schedules lock your apps on their own at the times you pick, even when Clasp is closed. Tap your card to unlock early." : {
+
+    },
+    "Schedules need Screen Time access to lock apps." : {
 
     },
     "Screen Time access" : {
 
     },
     "Screen Time access is off" : {
+
+    },
+    "See who you can join" : {
+
+    },
+    "See your friends" : {
+
+    },
+    "Session" : {
+
+    },
+    "Session complete" : {
 
     },
     "Sessions" : {
@@ -509,10 +803,10 @@
     "Share Clasp" : {
 
     },
-    "Shielded" : {
+    "Shows Apple's Screen Time prompt." : {
 
     },
-    "Shows Apple's Screen Time prompt." : {
+    "Skip" : {
 
     },
     "Skip for now" : {
@@ -521,10 +815,19 @@
     "Sleep" : {
 
     },
-    "Social" : {
+    "Solo" : {
+
+    },
+    "Start from" : {
 
     },
     "Start using Clasp" : {
+
+    },
+    "Starts" : {
+
+    },
+    "Starts a new schedule from this one." : {
 
     },
     "Stats" : {
@@ -536,7 +839,10 @@
     "Strict mode" : {
 
     },
-    "Strict mode stops apps from being deleted while you're clasped, Clasp included. Emergency releases unlock without your card and refill on the 1st of each month." : {
+    "Strict mode stops apps from being deleted while you're locked in, Clasp included. Emergency unlocks work without your card and refill on the 1st of each month." : {
+
+    },
+    "Study" : {
 
     },
     "Sun" : {
@@ -551,22 +857,28 @@
     "System" : {
 
     },
-    "Tap again to release" : {
+    "Take photo" : {
 
     },
-    "Tap to clasp" : {
+    "Tap Scan, then hold your card near your iPhone." : {
+
+    },
+    "Tap again to unlock" : {
+
+    },
+    "Tap to lock in" : {
 
     },
     "Tap your card and put your phone away for a while." : {
-
-    },
-    "Tap, then hold your card near" : {
 
     },
     "Terms of Use" : {
 
     },
     "That's not a Clasp card" : {
+
+    },
+    "That's the most schedules iOS can run. Turn one off or delete one to add another." : {
 
     },
     "These friends are samples until Clasp has accounts." : {
@@ -578,13 +890,19 @@
     "This card isn't paired" : {
 
     },
-    "This card now clasps and releases your apps." : {
+    "This card now locks and unlocks your apps." : {
 
     },
     "This iPhone can't read cards" : {
 
     },
-    "This removes your sessions, cards, modes and settings. It can't be undone." : {
+    "This removes your sessions, posts, cards, modes, schedules and settings. It can't be undone." : {
+
+    },
+    "This schedule is locking now. Unlock it with your card to change it." : {
+
+    },
+    "This time is now, so your apps lock as soon as you save." : {
 
     },
     "This week" : {
@@ -593,25 +911,58 @@
     "Time" : {
 
     },
-    "Time to clasp" : {
+    "Time from this schedule counts toward this category in Stats." : {
+
+    },
+    "Time saved" : {
+
+    },
+    "Time to lock in" : {
 
     },
     "To get reminders, allow notifications for Clasp in Settings." : {
 
     },
-    "To shield apps, allow Screen Time access in Settings › Screen Time › Apps with Screen Time Access." : {
+    "To lock apps, allow Screen Time access in Settings › Screen Time › Apps with Screen Time Access." : {
+
+    },
+    "Today at %@" : {
+
+    },
+    "Together" : {
+
+    },
+    "Too many schedules" : {
 
     },
     "Turn On" : {
 
     },
-    "Turn it on in Settings to stop apps from being deleted while you're clasped, Clasp included." : {
+    "Turn it on in Settings to stop apps from being deleted while you're locked in, Clasp included." : {
+
+    },
+    "Unlock before erasing data." : {
+
+    },
+    "Unlock to change this mode." : {
+
+    },
+    "Unlock without your card?" : {
+
+    },
+    "Unlocked until %@" : {
+
+    },
+    "Unlocked." : {
+
+    },
+    "Update post" : {
 
     },
     "Use a card you've paired, or pair this one in Settings." : {
 
     },
-    "Use an emergency release" : {
+    "Use an emergency unlock" : {
 
     },
     "Walk" : {
@@ -620,10 +971,40 @@
     "Want a nudge each evening?" : {
 
     },
+    "Weekdays" : {
+
+    },
+    "Weekends" : {
+
+    },
+    "What did you do?" : {
+
+    },
     "What pulls you in?" : {
 
     },
+    "What you worked on" : {
+
+    },
+    "When" : {
+
+    },
+    "With %@" : {
+
+    },
+    "With friends" : {
+
+    },
     "Work" : {
+
+    },
+    "Work hours" : {
+
+    },
+    "Workout" : {
+
+    },
+    "Yesterday at %@" : {
 
     },
     "You" : {
@@ -639,10 +1020,16 @@
         }
       }
     },
+    "You're locked in. Unlock first to join someone else." : {
+
+    },
     "You're set." : {
 
     },
-    "Your card clasps and releases" : {
+    "Your Clasp card locks and unlocks your apps." : {
+
+    },
+    "Your desk, your notes, the view. Whatever shows what you did." : {
 
     },
     "Your name" : {
@@ -660,13 +1047,28 @@
     "^[%lld day](inflect: true)" : {
 
     },
+    "^[%lld friend](inflect: true) locked in" : {
+
+    },
+    "^[%lld session](inflect: true)" : {
+
+    },
     "^[%lld website](inflect: true)" : {
 
     },
-    "clasped in the last 30 days" : {
+    "away from your apps in the last 30 days" : {
 
     },
-    "clasped in the last 7 days" : {
+    "away from your apps in the last 7 days" : {
+
+    },
+    "iOS didn't accept your schedules. Open Clasp again later to retry." : {
+
+    },
+    "iOS runs a limited number of schedules. Turn one off, or merge two." : {
+
+    },
+    "your apps" : {
 
     }
   },

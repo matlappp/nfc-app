@@ -11,7 +11,7 @@ struct CardStep: View {
         OnboardingPage(
             title: isPaired ? Text("Card paired") : Text("Pair your Clasp card"),
             message: isPaired
-                ? Text("This card now clasps and releases your apps.")
+                ? Text("This card now locks and unlocks your apps.")
                 : Text("Hold the top of your iPhone near your card.")
         ) {
             ClaspCardArt(isPaired: isPaired)
@@ -85,14 +85,14 @@ struct ReadyStep: View {
         OnboardingPage(
             title: Text("You're set."),
             message: canClaspNow
-                ? Text("Clasp now to try it. Your apps stay shut until you tap your card again.")
+                ? Text("Lock in now to try it. Your apps stay locked until you tap your card again.")
                 : Text("Finish setting up from Home whenever you're ready.")
         ) {
             ClaspGlyph(isClosed: true)
                 .frame(width: 56, height: 56)
         } actions: {
             if canClaspNow {
-                Button("Clasp now") { onFinish(true) }
+                Button("Lock in now") { onFinish(true) }
                     .buttonStyle(.claspPrimary)
                     .accessibilityIdentifier("onboarding.claspNow")
                 Button("Later") { onFinish(false) }

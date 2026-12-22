@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// One stretch of shielded time, from clasp to release.
+/// One stretch of locked time: from tapping the card to unlocking, or a schedule's run.
 @Model
 final class FocusSession {
     var id: UUID
@@ -9,10 +9,26 @@ final class FocusSession {
     /// Nil while the session is in progress.
     var endedAt: Date?
     var modeID: UUID?
-    /// Kept as text so history still reads right after a mode is renamed or deleted.
+    /// The mode's name, or the schedule's. Kept as text so history still reads right after a rename or delete.
     var modeName: String
-    /// True when the session ended with an emergency release instead of the card.
+    /// True when the session ended with an emergency unlock instead of the card.
     var endedWithEmergency: Bool
+
+    // Everything below is optional, so stores from before it existed open without a migration.
+
+    /// The schedule that locked this time. Nil for sessions started with the card on Home.
+    var scheduleID: UUID?
+    /// What the time was for. Use `category` instead.
+    var categoryRawValue: String?
+    /// What the person did, in their own words, like "Calculus, chapter 4".
+    var title: String?
+    var note: String?
+    /// A JPEG from the post. Kept outside the database file.
+    @Attribute(.externalStorage) var photo: Data?
+    /// When the session was shared to the feed. Nil while it's private.
+    var postedAt: Date?
+    /// Set when the session joined a friend's.
+    var joinedFriendName: String?
 
     init(
         id: UUID = UUID(),
@@ -20,7 +36,11 @@ final class FocusSession {
         endedAt: Date? = nil,
         modeID: UUID? = nil,
         modeName: String,
-        endedWithEmergency: Bool = false
+        endedWithEmergency: Bool = false,
+        scheduleID: UUID? = nil,
+        category: SessionCategory? = nil,
+        title: String? = nil,
+        joinedFriendName: String? = nil
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -28,9 +48,28 @@ final class FocusSession {
         self.modeID = modeID
         self.modeName = modeName
         self.endedWithEmergency = endedWithEmergency
+        self.scheduleID = scheduleID
+        self.categoryRawValue = category?.rawValue
+        self.title = title
+        self.joinedFriendName = joinedFriendName
     }
 
     var isActive: Bool { endedAt == nil }
+    var isScheduled: Bool { scheduleID != nil }
+    var isPosted: Bool { postedAt != nil }
+
+    var category: SessionCategory? {
+        get { SessionCategory(stored: categoryRawValue) }
+        set { categoryRawValue = newValue?.rawValue }
+    }
+
+    /// The title, or a name from the time of day ("Evening lock-in"), or the schedule's name.
+    var displayTitle: String {
+        if let title = title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
+            return title
+        }
+        return isScheduled ? modeName : Self.defaultTitle(startingAt: startedAt)
+    }
 
     func duration(until now: Date = .now) -> TimeInterval {
         max(0, (endedAt ?? now).timeIntervalSince(startedAt))
@@ -39,5 +78,15 @@ final class FocusSession {
     /// The session as a plain interval, with an active session running up to `now`.
     func interval(until now: Date = .now) -> FocusInterval {
         FocusInterval(start: startedAt, end: max(startedAt, endedAt ?? now))
+    }
+
+    /// "Morning lock-in" and so on, for sessions nobody named.
+    static func defaultTitle(startingAt date: Date, calendar: Calendar = .current) -> String {
+        switch calendar.component(.hour, from: date) {
+        case 5..<12: String(localized: "Morning lock-in")
+        case 12..<17: String(localized: "Afternoon lock-in")
+        case 17..<22: String(localized: "Evening lock-in")
+        default: String(localized: "Night lock-in")
+        }
     }
 }

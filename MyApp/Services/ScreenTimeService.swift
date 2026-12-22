@@ -4,19 +4,19 @@ import Foundation
 import ManagedSettings
 import Observation
 
-extension ManagedSettingsStore.Name {
-    static let clasp = Self("clasp")
-}
-
 /// Wraps Apple's Screen Time APIs: permission to manage apps, and the shields themselves.
 @Observable
 final class ScreenTimeService {
     private(set) var status: AuthorizationStatus
+    /// True in previews and the debug demo (`-ClaspDemo`), where Screen Time can't be used.
+    /// Access then counts as allowed, and a mode without apps can still lock in.
+    let isSimulated: Bool
 
     @ObservationIgnored private let store = ManagedSettingsStore(named: .clasp)
     @ObservationIgnored private var statusUpdates: AnyCancellable?
 
-    init() {
+    init(simulated: Bool = false) {
+        isSimulated = simulated
         let center = AuthorizationCenter.shared
         status = center.authorizationStatus
         // The status can change outside Clasp, in Settings, and loads late at launch.
@@ -28,7 +28,7 @@ final class ScreenTimeService {
     }
 
     var isAuthorized: Bool {
-        status == .approved || status == .approvedWithDataAccess
+        isSimulated || status == .approved || status == .approvedWithDataAccess
     }
 
     func refresh() {
@@ -41,16 +41,27 @@ final class ScreenTimeService {
         try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
     }
 
-    /// Shields everything in `selection`. Shields stay on even if Clasp quits.
+    /// Shields everything in `selection` for a session started on Home. Shields stay on even if Clasp quits.
     func shield(_ selection: FamilyActivitySelection, preventAppRemoval: Bool) {
-        store.shield.applications = selection.applicationTokens.isEmpty ? nil : selection.applicationTokens
-        store.shield.applicationCategories = selection.categoryTokens.isEmpty ? nil : .specific(selection.categoryTokens)
-        store.shield.webDomains = selection.webDomainTokens.isEmpty ? nil : selection.webDomainTokens
-        store.shield.webDomainCategories = selection.categoryTokens.isEmpty ? nil : .specific(selection.categoryTokens)
-        store.application.denyAppRemoval = preventAppRemoval ? true : nil
+        guard !isSimulated else { return }
+        Shields.apply(selection, to: store, preventAppRemoval: preventAppRemoval)
     }
 
+    /// Lifts the shields from Home. Schedules keep their own.
     func removeShields() {
+        guard !isSimulated else { return }
         store.clearAllSettings()
+    }
+
+    /// Shields a schedule's apps, in that schedule's own store.
+    func lock(_ rule: ScheduleRule, preventAppRemoval: Bool) {
+        guard !isSimulated else { return }
+        Shields.lock(rule, preventAppRemoval: preventAppRemoval)
+    }
+
+    /// Lifts one schedule's shields.
+    func unlockSchedule(_ id: UUID) {
+        guard !isSimulated else { return }
+        Shields.unlockSchedule(id)
     }
 }

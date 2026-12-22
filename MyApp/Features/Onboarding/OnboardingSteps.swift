@@ -7,7 +7,7 @@ struct WelcomeStep: View {
     var body: some View {
         OnboardingPage(
             title: Text("Less phone.\nMore life."),
-            message: Text("Clasp shields the apps that pull you in. They stay shut until you tap your card again.")
+            message: Text("Clasp locks the apps that pull you in. They stay locked until you tap your card again.")
         ) {
             ClaspGlyph()
                 .frame(width: 56, height: 56)
@@ -62,7 +62,7 @@ struct ScreenTimeStep: View {
         let primaryTitle: LocalizedStringKey = isAuthorized ? "Continue" : "Allow access"
         OnboardingPage(
             title: Text("Allow Screen Time access"),
-            message: Text("Clasp uses Screen Time to shield the apps you choose. Apple keeps your choices private, even from Clasp.")
+            message: Text("Clasp uses Screen Time to lock the apps you choose. Apple keeps your choices private, even from Clasp.")
         ) {
             StepSymbol(systemName: "checkmark.shield")
         } content: {
@@ -108,7 +108,7 @@ struct AppsStep: View {
     var body: some View {
         OnboardingPage(
             title: Text("What pulls you in?"),
-            message: Text("Choose the apps, categories and websites to shield. Social and games are a good place to start.")
+            message: Text("Choose the apps, categories and websites to lock. Social and games are a good place to start.")
         ) {
             StepSymbol(systemName: "square.grid.2x2")
         } content: {

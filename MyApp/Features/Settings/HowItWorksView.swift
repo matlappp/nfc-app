@@ -4,9 +4,9 @@ import SwiftUI
 struct HowItWorksList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.l) {
-            HowItWorksRow(number: 1, title: "Pick your distractions", detail: "Choose the apps and websites Clasp shields.")
-            HowItWorksRow(number: 2, title: "Tap to clasp", detail: "Hold your card near your iPhone. Those apps lock.")
-            HowItWorksRow(number: 3, title: "Tap again to release", detail: "Keep the card somewhere you'd have to get up for.")
+            HowItWorksRow(number: 1, title: "Pick your distractions", detail: "Choose the apps and websites Clasp locks.")
+            HowItWorksRow(number: 2, title: "Tap to lock in", detail: "Hold your card near your iPhone. Those apps lock.")
+            HowItWorksRow(number: 3, title: "Tap again to unlock", detail: "Keep the card somewhere you'd have to get up for.")
         }
     }
 }
@@ -47,11 +47,15 @@ struct HowItWorksView: View {
                     HowItWorksList()
                     note(
                         "If you really need out",
-                        "Emergency releases unlock your apps without your card. You get \(AppConfig.emergencyReleasesPerMonth) each month."
+                        "Emergency unlocks work without your card. You get \(AppConfig.emergencyReleasesPerMonth) each month."
+                    )
+                    note(
+                        "Schedules",
+                        "Schedules lock your apps on their own at the times you pick, even when Clasp is closed. Tap your card to unlock early."
                     )
                     note(
                         "Strict mode",
-                        "Turn it on in Settings to stop apps from being deleted while you're clasped, Clasp included."
+                        "Turn it on in Settings to stop apps from being deleted while you're locked in, Clasp included."
                     )
                     note(
                         "Your privacy",

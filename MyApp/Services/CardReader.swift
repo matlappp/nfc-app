@@ -8,16 +8,16 @@ nonisolated enum CardScanPurpose: Sendable {
     var prompt: String {
         switch self {
         case .pair: String(localized: "Hold your Clasp card near the top of your iPhone.")
-        case .clasp: String(localized: "Hold your card near your iPhone to clasp.")
-        case .release: String(localized: "Hold your card near your iPhone to release.")
+        case .clasp: String(localized: "Hold your card near your iPhone to lock in.")
+        case .release: String(localized: "Hold your card near your iPhone to unlock.")
         }
     }
 
     var success: String {
         switch self {
         case .pair: String(localized: "Card paired.")
-        case .clasp: String(localized: "Clasped.")
-        case .release: String(localized: "Released.")
+        case .clasp: String(localized: "Locked in.")
+        case .release: String(localized: "Unlocked.")
         }
     }
 }

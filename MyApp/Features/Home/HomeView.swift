@@ -1,35 +1,39 @@
 import SwiftData
 import SwiftUI
 
-/// The ring. Tap it, hold your card near your iPhone, and your apps are shielded.
+/// The card, big. Tap Scan, hold your Clasp card near your iPhone, and your apps lock.
 struct HomeView: View {
     @Environment(ClaspController.self) private var clasp
     @Environment(\.modelContext) private var context
     @Query(sort: \BlockMode.createdAt) private var modes: [BlockMode]
     @Query private var cards: [PairedCard]
     @Query(sort: \FocusSession.startedAt, order: .reverse) private var sessions: [FocusSession]
+    @Query(sort: \FocusSchedule.createdAt) private var schedules: [FocusSchedule]
     @AppStorage(AppStorageKey.selectedModeID) private var selectedModeID = ""
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var goalMinutes = AppDefaults.dailyGoalMinutes
     @State private var showsEmergencyConfirmation = false
+    @State private var showsSettings = false
     @State private var editingMode: BlockMode?
 
     var body: some View {
         let state = state
         VStack(spacing: 0) {
             header
-            Spacer(minLength: Spacing.l)
-            ring(state)
+            Spacer(minLength: Spacing.m)
+            card(state)
             status(state)
-                .padding(.top, Spacing.l)
-            Spacer(minLength: Spacing.l)
-            footer(state)
-                .frame(minHeight: 56)
+                .padding(.top, Spacing.xl)
+            Spacer(minLength: Spacing.m)
+            actions(state)
         }
         .padding(.horizontal, Spacing.l)
-        .padding(.bottom, Spacing.m)
-        .confirmationDialog("Release without your card?", isPresented: $showsEmergencyConfirmation, titleVisibility: .visible) {
-            Button("Use an emergency release", role: .destructive) {
-                clasp.emergencyRelease()
+        .padding(.bottom, Spacing.s)
+        .animation(.smooth, value: state)
+        .confirmationDialog("Unlock without your card?", isPresented: $showsEmergencyConfirmation, titleVisibility: .visible) {
+            Button("Use an emergency unlock", role: .destructive) {
+                if let shownSession {
+                    clasp.emergencyUnlock(shownSession)
+                }
             }
         } message: {
             Text("You have \(clasp.emergencyReleasesLeft) of \(AppConfig.emergencyReleasesPerMonth) left this month.")
@@ -39,6 +43,9 @@ struct HomeView: View {
                 ModeEditorView(mode: mode, showsDoneButton: true)
             }
         }
+        .sheet(isPresented: $showsSettings) {
+            SettingsView()
+        }
     }
 
     // MARK: - Sections
@@ -47,86 +54,186 @@ struct HomeView: View {
         HStack {
             Wordmark()
             Spacer()
-            Text(Date.now, format: .dateTime.weekday(.wide).month().day())
-                .appText(.caption)
+            Button {
+                showsSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.title3)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Settings")
+            .accessibilityIdentifier("home.settings")
+        }
+        .padding(.top, Spacing.xs)
+    }
+
+    private func card(_ state: HomeState) -> some View {
+        Button(action: performPrimaryAction) {
+            ClaspCard(
+                isClosed: state.isLocked,
+                symbol: state.isLocked ? "lock.fill" : "wave.3.right",
+                isPulsing: clasp.isScanning
+            ) {
+                cardContent(state)
+            }
+            .frame(maxWidth: 380)
+        }
+        .buttonStyle(PressableButtonStyle())
+        .disabled(clasp.isScanning)
+        .accessibilityLabel(state.buttonTitle)
+        .accessibilityValue(cardAccessibilityValue(state))
+        .accessibilityHint(state.actionHint)
+        .accessibilityIdentifier("home.card")
+    }
+
+    @ViewBuilder
+    private func cardContent(_ state: HomeState) -> some View {
+        switch state {
+        case .lockedIn:
+            if let session = clasp.activeSession {
+                VStack(spacing: Spacing.xs) {
+                    CardTimer {
+                        Text(session.startedAt, style: .timer)
+                    }
+                    Text("Locked in")
+                        .appText(.label)
+                }
+            }
+        case .scheduled:
+            if let end = scheduledEnd, end > .now {
+                VStack(spacing: Spacing.xs) {
+                    CardTimer {
+                        Text(timerInterval: Date.now...end, countsDown: true)
+                    }
+                    Text("Left")
+                        .appText(.label)
+                }
+            }
+        default:
+            EmptyView()
+        }
+    }
+
+    private func status(_ state: HomeState) -> some View {
+        VStack(spacing: Spacing.xs) {
+            state.title
+                .appText(.title)
+            detail(state)
+                .appText(.callout)
                 .foregroundStyle(Color.textSecondary)
         }
-        .padding(.top, Spacing.s)
-    }
-
-    private func ring(_ state: HomeState) -> some View {
-        Button(action: performPrimaryAction) {
-            ClaspRing(isClasped: state == .clasped) {
-                ringLabel(state)
-            }
-            .frame(maxWidth: 300)
-            .contentShape(.circle)
-        }
-        .buttonStyle(RingButtonStyle())
-        .disabled(clasp.isScanning)
-        .accessibilityLabel(state.actionTitle)
-        .accessibilityValue(clasp.activeSession.map { Text("Clasped for \($0.startedAt, style: .relative)") } ?? Text(verbatim: ""))
-        .accessibilityHint(state.actionHint)
-        .accessibilityIdentifier("home.ring")
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
-    private func ringLabel(_ state: HomeState) -> some View {
-        if state == .clasped, let session = clasp.activeSession {
-            VStack(spacing: Spacing.s) {
-                RingTimer(since: session.startedAt)
-                Text("Clasped")
-                    .appText(.label)
-            }
-        } else {
-            VStack(spacing: Spacing.s) {
-                state.actionTitle
-                    .appText(.display)
-                state.detail
-                    .appText(.caption)
-                    .foregroundStyle(Color.textSecondary)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func status(_ state: HomeState) -> some View {
-        Group {
+    private func detail(_ state: HomeState) -> some View {
+        switch state {
+        case .lockedIn:
             if let session = clasp.activeSession {
-                Text("\(session.modeName) · since \(session.startedAt, format: .dateTime.hour().minute())")
-            } else if state == .needsCard {
-                Link("Get a Clasp card", destination: AppConfig.shopURL)
-                    .underline()
-            } else {
-                Text("\(DurationFormat.short(todaySeconds)) today · goal \(DurationFormat.short(goalSeconds))")
-                    .accessibilityLabel(Text("\(DurationFormat.spoken(todaySeconds)) today, goal \(DurationFormat.spoken(goalSeconds))"))
+                if let friend = session.joinedFriendName {
+                    Text("\(session.modeName) with \(friend) · since \(session.startedAt, format: .dateTime.hour().minute())")
+                } else {
+                    Text("\(session.modeName) · since \(session.startedAt, format: .dateTime.hour().minute())")
+                }
             }
+        case .scheduled:
+            if let session = shownSession, let end = scheduledEnd {
+                Text("\(session.modeName) schedule · until \(end, format: .dateTime.hour().minute())")
+            }
+        case .needsScreenTime:
+            Text("Clasp needs Screen Time access to lock apps.")
+        case .needsCard:
+            Text("Your Clasp card locks and unlocks your apps.")
+        case .needsApps:
+            Text("Pick the apps \(currentMode?.name ?? String(localized: "Focus")) locks.")
+        case .ready:
+            Text("Tap Scan, then hold your card near your iPhone.")
         }
-        .appText(.caption)
-        .foregroundStyle(Color.textSecondary)
-        .contentTransition(.opacity)
+    }
+
+    private func actions(_ state: HomeState) -> some View {
+        VStack(spacing: Spacing.s) {
+            if state == .ready || state == .needsApps, let currentMode {
+                ModeMenu(
+                    modes: modes,
+                    current: currentMode,
+                    onSelect: { selectedModeID = $0.id.uuidString },
+                    onEdit: { editingMode = $0 },
+                    onNew: { editingMode = addMode() }
+                )
+                .padding(.bottom, Spacing.s)
+            }
+            Button(action: performPrimaryAction) {
+                Label {
+                    state.buttonTitle
+                } icon: {
+                    Image(systemName: state.buttonSymbol)
+                }
+            }
+            .buttonStyle(.claspPrimary)
+            .disabled(clasp.isScanning)
+            .accessibilityHint(state.actionHint)
+            .accessibilityIdentifier("home.primary")
+
+            footer(state)
+                .frame(minHeight: 44)
+        }
     }
 
     @ViewBuilder
     private func footer(_ state: HomeState) -> some View {
-        if state == .clasped {
+        switch state {
+        case .lockedIn, .scheduled:
             Button {
                 showsEmergencyConfirmation = true
             } label: {
-                Text("Emergency release · \(clasp.emergencyReleasesLeft) left")
+                Text("Emergency unlock · \(clasp.emergencyReleasesLeft) left")
             }
             .buttonStyle(.claspSecondary)
             .disabled(clasp.emergencyReleasesLeft == 0)
-            .accessibilityIdentifier("home.emergencyRelease")
-        } else if let currentMode, state == .ready || state == .needsApps {
-            ModeMenu(
-                modes: modes,
-                current: currentMode,
-                onSelect: { selectedModeID = $0.id.uuidString },
-                onEdit: { editingMode = $0 },
-                onNew: { editingMode = addMode() }
-            )
+            .accessibilityIdentifier("home.emergencyUnlock")
+        case .needsCard:
+            Link("Get a Clasp card", destination: AppConfig.shopURL)
+                .appText(.callout)
+                .underline()
+                .foregroundStyle(Color.textSecondary)
+        case .needsScreenTime, .needsApps, .ready:
+            VStack(spacing: Spacing.xxs) {
+                Text("\(DurationFormat.short(todaySeconds)) today · goal \(DurationFormat.short(goalSeconds))")
+                    .accessibilityLabel(Text("\(DurationFormat.spoken(todaySeconds)) today, goal \(DurationFormat.spoken(goalSeconds))"))
+                if let next = nextSchedule {
+                    nextScheduleText(next)
+                }
+            }
+            .appText(.caption)
+            .foregroundStyle(Color.textSecondary)
         }
+    }
+
+    private func nextScheduleText(_ next: (schedule: FocusSchedule, start: Date)) -> Text {
+        Calendar.current.isDateInToday(next.start)
+            ? Text("Next: \(next.schedule.name) at \(next.start, format: .dateTime.hour().minute())")
+            : Text("Next: \(next.schedule.name), \(next.start, format: .dateTime.weekday(.wide).hour().minute())")
+    }
+
+    private func cardAccessibilityValue(_ state: HomeState) -> Text {
+        switch state {
+        case .lockedIn:
+            if let session = clasp.activeSession {
+                return Text("Locked in since \(session.startedAt, format: .dateTime.hour().minute())")
+            }
+        case .scheduled:
+            if let end = scheduledEnd {
+                return Text("Locked until \(end, format: .dateTime.hour().minute())")
+            }
+        default:
+            break
+        }
+        return Text(verbatim: "")
     }
 
     // MARK: - State
@@ -136,11 +243,37 @@ struct HomeView: View {
     }
 
     private var state: HomeState {
-        if clasp.isClasped { return .clasped }
+        if clasp.isClasped { return .lockedIn }
+        if !clasp.scheduledSessions.isEmpty { return .scheduled }
         if !clasp.screenTime.isAuthorized { return .needsScreenTime }
         if cards.isEmpty { return .needsCard }
-        if currentMode?.selection.isEmpty ?? true { return .needsApps }
+        if currentMode == nil { return .needsApps }
+        if currentMode?.selection.isEmpty ?? true, !clasp.screenTime.isSimulated { return .needsApps }
         return .ready
+    }
+
+    /// The session the card shows: the one from Home first, else a schedule's.
+    private var shownSession: FocusSession? {
+        clasp.activeSession ?? clasp.scheduledSessions.first
+    }
+
+    /// When the schedule shown on the card ends.
+    private var scheduledEnd: Date? {
+        guard let id = clasp.scheduledSessions.first?.scheduleID,
+              let schedule = schedules.first(where: { $0.id == id })
+        else { return nil }
+        return schedule.window.occurrence(containing: .now, calendar: .current)?.end
+    }
+
+    /// The soonest upcoming run of an enabled schedule.
+    private var nextSchedule: (schedule: FocusSchedule, start: Date)? {
+        let now = Date.now
+        return schedules
+            .filter(\.isEnabled)
+            .compactMap { schedule in
+                schedule.window.nextOccurrence(after: now, calendar: .current).map { (schedule: schedule, start: $0.start) }
+            }
+            .min { $0.start < $1.start }
     }
 
     private var goalSeconds: TimeInterval {
@@ -156,7 +289,7 @@ struct HomeView: View {
 
     private func performPrimaryAction() {
         switch state {
-        case .clasped:
+        case .lockedIn, .scheduled:
             Task { await clasp.release() }
         case .ready:
             guard let currentMode else { return }
@@ -178,27 +311,41 @@ struct HomeView: View {
     }
 }
 
-/// What the ring offers right now, from first launch to clasped.
+/// What Home offers right now, from first launch to locked in.
 enum HomeState {
-    case needsScreenTime, needsCard, needsApps, ready, clasped
+    case needsScreenTime, needsCard, needsApps, ready, lockedIn, scheduled
 
-    var actionTitle: Text {
+    var isLocked: Bool {
+        self == .lockedIn || self == .scheduled
+    }
+
+    var title: Text {
+        switch self {
+        case .needsScreenTime: Text("Allow Screen Time")
+        case .needsCard: Text("Pair your card")
+        case .needsApps: Text("Choose apps to lock")
+        case .ready: Text("Ready to lock in")
+        case .lockedIn: Text("Locked in")
+        case .scheduled: Text("Locked by a schedule")
+        }
+    }
+
+    var buttonTitle: Text {
         switch self {
         case .needsScreenTime: Text("Allow access")
         case .needsCard: Text("Pair card")
         case .needsApps: Text("Choose apps")
-        case .ready: Text("Clasp")
-        case .clasped: Text("Release")
+        case .ready: Text("Scan to lock in")
+        case .lockedIn: Text("Scan to unlock")
+        case .scheduled: Text("Scan to unlock early")
         }
     }
 
-    var detail: Text {
+    var buttonSymbol: String {
         switch self {
-        case .needsScreenTime: Text("Clasp needs Screen Time to shield apps")
-        case .needsCard: Text("Your card clasps and releases")
-        case .needsApps: Text("Pick what this mode shields")
-        case .ready: Text("Tap, then hold your card near")
-        case .clasped: Text("Hold your card near to release")
+        case .needsScreenTime: "hourglass"
+        case .needsCard, .ready, .lockedIn, .scheduled: "wave.3.right"
+        case .needsApps: "square.grid.2x2"
         }
     }
 
@@ -207,20 +354,20 @@ enum HomeState {
         case .needsScreenTime: Text("Shows Apple's Screen Time prompt.")
         case .needsCard: Text("Scans a card to pair it.")
         case .needsApps: Text("Opens the mode so you can choose apps.")
-        case .ready: Text("Scans your card, then shields your apps.")
-        case .clasped: Text("Scans your card, then unlocks your apps.")
+        case .ready: Text("Scans your card, then locks your apps.")
+        case .lockedIn, .scheduled: Text("Scans your card, then unlocks your apps.")
         }
     }
 }
 
-/// Time since clasping, counting up every second.
-private struct RingTimer: View {
-    let since: Date
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 52
+/// The big number on the card.
+private struct CardTimer<Label: View>: View {
+    @ViewBuilder var label: Label
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 46
 
     var body: some View {
-        Text(since, style: .timer)
-            .font(.system(size: min(size, 76), weight: .light).monospacedDigit())
+        label
+            .font(.system(size: min(size, 64), weight: .light).monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.5)
     }
@@ -231,7 +378,7 @@ private struct RingTimer: View {
         .previewEnvironment()
 }
 
-#Preview("Clasped") {
+#Preview("Locked in") {
     HomeView()
         .previewEnvironment(clasped: true)
 }

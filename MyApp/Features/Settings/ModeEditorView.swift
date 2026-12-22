@@ -33,10 +33,10 @@ struct ModeEditorView: View {
                     Label(token)
                 }
             } header: {
-                Text("Shielded")
+                Text("Locks")
             } footer: {
                 if isLocked {
-                    Text("Release Clasp to change this mode.")
+                    Text("Unlock to change this mode.")
                 } else {
                     Text(selection.summary)
                 }

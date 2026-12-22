@@ -35,37 +35,19 @@ struct Wordmark: View {
     }
 }
 
-/// A drawing of the physical Clasp card, shown while pairing.
+/// The physical Clasp card, shown while pairing.
 struct ClaspCardArt: View {
     var isPaired = false
-    @ScaledMetric private var width: CGFloat = 220
+    @ScaledMetric private var width: CGFloat = 260
 
     var body: some View {
-        let cardWidth = min(width, 300)
-        RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-            .fill(Color.actionPrimary)
-            .frame(width: cardWidth, height: cardWidth / 1.586)
-            .overlay(alignment: .topLeading) {
-                ClaspGlyph(isClosed: isPaired)
-                    .frame(width: cardWidth * 0.12, height: cardWidth * 0.12)
-                    .padding(Spacing.m)
-            }
-            .overlay(alignment: .topTrailing) {
-                Image(systemName: isPaired ? "checkmark" : "wave.3.right")
-                    .font(.title3.weight(.semibold))
-                    .contentTransition(.symbolEffect(.replace))
-                    .padding(Spacing.m)
-            }
-            .overlay(alignment: .bottomLeading) {
-                Text(verbatim: "clasp")
-                    .appText(.wordmark)
-                    .padding(Spacing.m)
-            }
-            .foregroundStyle(Color.actionOnPrimary)
-            .shadow(color: .black.opacity(0.15), radius: 20, y: 10)
-            .animation(.spring(duration: 0.5, bounce: 0.3), value: isPaired)
-            .accessibilityElement()
-            .accessibilityLabel(isPaired ? Text("Clasp card, paired") : Text("Clasp card"))
+        ClaspCard(isClosed: isPaired, symbol: isPaired ? "checkmark" : "wave.3.right") {
+            EmptyView()
+        }
+        .frame(width: min(width, 320))
+        .animation(.spring(duration: 0.5, bounce: 0.3), value: isPaired)
+        .accessibilityElement()
+        .accessibilityLabel(isPaired ? Text("Clasp card, paired") : Text("Clasp card"))
     }
 }
 

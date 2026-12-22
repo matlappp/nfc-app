@@ -1,11 +1,12 @@
 import SwiftData
 import SwiftUI
 
-/// Clasped time, streaks and history.
+/// Time saved, what it went to, streaks and history.
 struct StatsView: View {
     @Query(sort: \FocusSession.startedAt, order: .reverse) private var sessions: [FocusSession]
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var goalMinutes = AppDefaults.dailyGoalMinutes
     @State private var period: StatsPeriod = .week
+    @State private var selectedSession: FocusSession?
 
     var body: some View {
         NavigationStack {
@@ -14,7 +15,7 @@ struct StatsView: View {
                     ContentUnavailableView(
                         "No sessions yet",
                         systemImage: "circle.dashed",
-                        description: Text("Clasp your phone and your time shows up here.")
+                        description: Text("Lock in with your card, or set a schedule, and your time shows up here.")
                     )
                 } else {
                     TimelineView(.everyMinute) { context in
@@ -23,6 +24,9 @@ struct StatsView: View {
                 }
             }
             .navigationTitle("Stats")
+            .sheet(item: $selectedSession) { session in
+                SessionReviewView(session: session, isJustFinished: false)
+            }
         }
     }
 
@@ -42,10 +46,18 @@ struct StatsView: View {
                 }
                 .pickerStyle(.segmented)
 
-                TotalHeader(summary: summary, period: period)
+                TimeSavedHeader(summary: summary, period: period)
                 FocusChart(days: summary.days, goalSeconds: summary.goalSeconds, period: period)
+                if summary.hasCategories {
+                    CategoryBreakdownView(totals: summary.categories)
+                }
+                if !summary.activities.isEmpty {
+                    TopActivitiesView(activities: summary.activities)
+                }
                 StatGrid(summary: summary, period: period)
-                RecentSessionsView(sessions: Array(sessions.prefix(10)), now: now)
+                RecentSessionsView(sessions: Array(sessions.prefix(10)), now: now) { session in
+                    selectedSession = session
+                }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.bottom, Spacing.xl)
@@ -54,17 +66,19 @@ struct StatsView: View {
     }
 }
 
-private struct TotalHeader: View {
+/// The big number: time the apps were locked, which is time you got back.
+private struct TimeSavedHeader: View {
     let summary: StatsSummary
     let period: StatsPeriod
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            SectionLabel("Time saved")
             Text(DurationFormat.short(summary.totalSeconds))
                 .appText(.heroMetric)
                 .contentTransition(.numericText())
                 .accessibilityLabel(DurationFormat.spoken(summary.totalSeconds))
-            Text(period == .week ? "clasped in the last 7 days" : "clasped in the last 30 days")
+            Text(period == .week ? "away from your apps in the last 7 days" : "away from your apps in the last 30 days")
                 .appText(.callout)
                 .foregroundStyle(Color.textSecondary)
             if let change = summary.change {
@@ -78,6 +92,10 @@ private struct TotalHeader: View {
                 .foregroundStyle(Color.textSecondary)
                 .padding(.top, Spacing.xs)
             }
+            Text("\(DurationFormat.short(summary.allTimeSeconds)) saved since you started")
+                .appText(.caption)
+                .foregroundStyle(Color.textSecondary)
+                .accessibilityLabel(Text("\(DurationFormat.spoken(summary.allTimeSeconds)) saved since you started"))
         }
         .accessibilityElement(children: .combine)
     }
@@ -114,6 +132,12 @@ private struct StatGrid: View {
                 value: DurationFormat.short(summary.longestSessionSeconds),
                 spokenValue: DurationFormat.spoken(summary.longestSessionSeconds)
             )
+            StatTile(
+                title: "Scheduled",
+                value: DurationFormat.short(summary.scheduledSeconds),
+                spokenValue: DurationFormat.spoken(summary.scheduledSeconds)
+            )
+            StatTile(title: "With friends", value: summary.sessionsWithFriends.formatted())
         }
     }
 

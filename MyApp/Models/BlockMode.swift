@@ -23,21 +23,17 @@ final class BlockMode {
         self.id = id
         self.name = name
         self.symbol = symbol
-        self.selectionData = Self.encode(selection)
+        self.selectionData = selection.data
         self.createdAt = createdAt
     }
 
     /// What this mode shields. Apple keeps the actual apps private: these are opaque tokens.
     var selection: FamilyActivitySelection {
-        get { (try? JSONDecoder().decode(FamilyActivitySelection.self, from: selectionData)) ?? FamilyActivitySelection() }
-        set { selectionData = Self.encode(newValue) }
+        get { FamilyActivitySelection(data: selectionData) }
+        set { selectionData = newValue.data }
     }
 
     static let symbols = ["circle", "moon", "sun.max", "briefcase", "book", "figure.walk", "fork.knife", "bed.double"]
-
-    private static func encode(_ selection: FamilyActivitySelection) -> Data {
-        (try? JSONEncoder().encode(selection)) ?? Data()
-    }
 }
 
 extension FamilyActivitySelection {

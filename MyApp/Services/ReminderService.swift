@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-/// Schedules the optional daily "time to clasp" notification.
+/// Schedules the optional daily "time to lock in" notification.
 enum ReminderService {
     private static let identifier = "daily-clasp-reminder"
 
@@ -24,7 +24,7 @@ enum ReminderService {
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
 
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Time to clasp")
+        content.title = String(localized: "Time to lock in")
         content.body = String(localized: "Tap your card and put your phone away for a while.")
         content.sound = .default
 

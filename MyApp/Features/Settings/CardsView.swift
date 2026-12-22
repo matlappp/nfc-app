@@ -32,7 +32,7 @@ struct CardsView: View {
                         }
                 }
             } footer: {
-                Text("Keep your card somewhere you'd have to get up for, like by the front door. While you're clasped, your last card can't be removed.")
+                Text("Keep your card somewhere you'd have to get up for, like by the front door. While you're locked in, your last card can't be removed.")
             }
 
             Section {

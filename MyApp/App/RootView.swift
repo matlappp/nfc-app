@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Shows onboarding until it's done, then the tabs. Owns app-wide alerts and haptics.
+/// Shows onboarding until it's done, then the tabs. Owns app-wide alerts, haptics,
+/// and the sheet to post a session that just ended.
 struct RootView: View {
     @Environment(ClaspController.self) private var clasp
     @Environment(\.scenePhase) private var scenePhase
@@ -8,6 +9,7 @@ struct RootView: View {
     @AppStorage(AppStorageKey.appearance) private var appearance: Appearance = .system
 
     var body: some View {
+        @Bindable var clasp = clasp
         Group {
             if hasCompletedOnboarding {
                 MainTabView()
@@ -18,8 +20,11 @@ struct RootView: View {
         .transition(.opacity)
         .animation(.smooth, value: hasCompletedOnboarding)
         .preferredColorScheme(appearance.colorScheme)
-        .claspFeedback(trigger: clasp.isClasped) { _, isClasped in
-            isClasped ? .success : .impact(weight: .light)
+        .claspFeedback(trigger: clasp.isLockedIn) { _, isLockedIn in
+            isLockedIn ? .success : .impact(weight: .light)
+        }
+        .sheet(item: $clasp.sessionToReview) { session in
+            SessionReviewView(session: session)
         }
         .alert(isPresented: errorIsPresented, error: clasp.presentedError) { _ in
             Button("OK", role: .cancel) {}

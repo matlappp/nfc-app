@@ -1,16 +1,24 @@
 import SwiftUI
 
-/// The latest sessions, newest first.
+/// The latest sessions, newest first. Tap a finished one to describe or post it.
 struct RecentSessionsView: View {
     let sessions: [FocusSession]
     let now: Date
+    var onSelect: (FocusSession) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             SectionLabel("Recent")
             VStack(spacing: 0) {
                 ForEach(sessions) { session in
-                    SessionRow(session: session, now: now)
+                    Button {
+                        onSelect(session)
+                    } label: {
+                        SessionRow(session: session, now: now)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(session.isActive)
+                    .accessibilityHint(session.isActive ? Text(verbatim: "") : Text("Opens the session so you can describe or post it."))
                     if session.id != sessions.last?.id {
                         Divider()
                     }
@@ -27,10 +35,15 @@ private struct SessionRow: View {
     let now: Date
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: session.category?.symbol ?? (session.isScheduled ? "calendar" : "circle"))
+                .frame(width: 24)
+                .foregroundStyle(Color.textSecondary)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(session.modeName)
-                    .appText(.body.original)
+                Text(session.displayTitle)
+                    .appText(.body)
+                    .lineLimit(1)
                 Text(session.startedAt, format: .dateTime.weekday(.abbreviated).month().day().hour().minute())
                     .appText(.caption)
                     .foregroundStyle(Color.textSecondary)
@@ -47,14 +60,22 @@ private struct SessionRow: View {
                 }
                 .appText(.body)
                 .monospacedDigit()
-                if session.endedWithEmergency {
-                    Text("Emergency")
+                if let badge {
+                    badge
                         .appText(.label)
                         .foregroundStyle(Color.textSecondary)
                 }
             }
         }
         .padding(.vertical, Spacing.s + Spacing.xs)
+        .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+
+    private var badge: Text? {
+        if session.endedWithEmergency { return Text("Emergency") }
+        if session.isPosted { return Text("Posted") }
+        if session.isScheduled { return Text("Scheduled") }
+        return nil
     }
 }

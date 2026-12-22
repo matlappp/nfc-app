@@ -21,7 +21,7 @@ struct ModesView: View {
                 }
                 .onDelete(perform: delete)
             } footer: {
-                Text("A mode is a set of apps to shield. Make one for work and one for bedtime, then pick it on Home.")
+                Text("A mode is a set of apps to lock. Make one for work and one for bedtime, then pick it on Home.")
             }
         }
         .navigationTitle("Modes")

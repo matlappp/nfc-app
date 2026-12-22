@@ -11,6 +11,8 @@ nonisolated enum ClaspError: LocalizedError, Equatable {
     case noAppsChosen
     case noCardPaired
     case noEmergencyReleasesLeft
+    case tooManySchedules
+    case schedulesNotRunning
 
     var errorDescription: String? {
         switch self {
@@ -22,7 +24,9 @@ nonisolated enum ClaspError: LocalizedError, Equatable {
         case .screenTimeNotAllowed: String(localized: "Screen Time access is off")
         case .noAppsChosen: String(localized: "No apps chosen")
         case .noCardPaired: String(localized: "No card paired")
-        case .noEmergencyReleasesLeft: String(localized: "No emergency releases left")
+        case .noEmergencyReleasesLeft: String(localized: "No emergency unlocks left")
+        case .tooManySchedules: String(localized: "Too many schedules")
+        case .schedulesNotRunning: String(localized: "Schedules aren't running")
         }
     }
 
@@ -37,13 +41,17 @@ nonisolated enum ClaspError: LocalizedError, Equatable {
         case .scanFailed, .scanTimedOut:
             String(localized: "Hold your card still near the top of your iPhone and try again.")
         case .screenTimeNotAllowed:
-            String(localized: "To shield apps, allow Screen Time access in Settings › Screen Time › Apps with Screen Time Access.")
+            String(localized: "To lock apps, allow Screen Time access in Settings › Screen Time › Apps with Screen Time Access.")
         case .noAppsChosen:
-            String(localized: "Choose the apps this mode shields.")
+            String(localized: "Choose the apps to lock.")
         case .noCardPaired:
             String(localized: "Pair your Clasp card first.")
         case .noEmergencyReleasesLeft:
             String(localized: "They refill on the 1st of the month. Until then, use your card.")
+        case .tooManySchedules:
+            String(localized: "iOS runs a limited number of schedules. Turn one off, or merge two.")
+        case .schedulesNotRunning:
+            String(localized: "iOS didn't accept your schedules. Open Clasp again later to retry.")
         }
     }
 
