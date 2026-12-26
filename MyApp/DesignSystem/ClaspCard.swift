@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The Clasp card as drawn in the app: the ring, the name, and a symbol in the corner.
-/// The ring closes while apps are locked.
+/// The Clasp card as drawn in the app: the mark, the name, and a symbol in the corner.
 struct ClaspCard<Content: View>: View {
     var isClosed: Bool
     /// An SF Symbol for the top corner, like "wave.3.right" or "lock.fill".
@@ -12,6 +11,7 @@ struct ClaspCard<Content: View>: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title) private var glyphSize: CGFloat = 28
+    @ScaledMetric(relativeTo: .title3) private var wordmarkHeight: CGFloat = 18
 
     var body: some View {
         RoundedRectangle(cornerRadius: Radius.l, style: .continuous)
@@ -23,7 +23,7 @@ struct ClaspCard<Content: View>: View {
                     .padding(.horizontal, Spacing.l)
             }
             .overlay(alignment: .topLeading) {
-                ClaspGlyph(isClosed: isClosed)
+                ClaspGlyph()
                     .frame(width: glyphSize, height: glyphSize)
                     .padding(Spacing.l)
             }
@@ -36,8 +36,8 @@ struct ClaspCard<Content: View>: View {
                     .accessibilityHidden(true)
             }
             .overlay(alignment: .bottomLeading) {
-                Text(verbatim: "clasp")
-                    .appText(.wordmark)
+                ClaspWordmark()
+                    .frame(height: wordmarkHeight)
                     .padding(Spacing.l)
                     .accessibilityHidden(true)
             }

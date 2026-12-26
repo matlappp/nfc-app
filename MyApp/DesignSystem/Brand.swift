@@ -1,33 +1,40 @@
 import SwiftUI
 
-/// Clasp's mark: an open ring with the gap at the top. Closes when `isClosed` is true.
+/// Clasp's mark, traced from the logo. A template image, so it takes the surrounding foreground color.
 struct ClaspGlyph: View {
-    var isClosed = false
-
     var body: some View {
-        GeometryReader { proxy in
-            let lineWidth = max(1.5, proxy.size.width * 0.13)
-            Circle()
-                .inset(by: lineWidth / 2)
-                .trim(from: isClosed ? 0 : 0.055, to: isClosed ? 1 : 0.945)
-                .stroke(style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .accessibilityHidden(true)
+        Image("ClaspMark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .accessibilityHidden(true)
+    }
+}
+
+/// The word "clasp" from the logo, as a template image.
+struct ClaspWordmark: View {
+    var body: some View {
+        Image("ClaspWordmark")
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .accessibilityHidden(true)
     }
 }
 
 /// The glyph and the name, used at the top of Home.
+///
+/// The editable SVG sources live in `Brand/` and are copied into the asset catalog.
 struct Wordmark: View {
-    @ScaledMetric(relativeTo: .title3) private var glyphSize: CGFloat = 18
+    @ScaledMetric(relativeTo: .title3) private var glyphSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .title3) private var wordmarkHeight: CGFloat = 20
 
     var body: some View {
         HStack(spacing: Spacing.s) {
             ClaspGlyph()
                 .frame(width: glyphSize, height: glyphSize)
-            Text(verbatim: "clasp")
-                .appText(.wordmark)
+            ClaspWordmark()
+                .frame(height: wordmarkHeight)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Clasp")
@@ -38,16 +45,27 @@ struct Wordmark: View {
 /// The physical Clasp card, shown while pairing.
 struct ClaspCardArt: View {
     var isPaired = false
-    @ScaledMetric private var width: CGFloat = 260
+    var isPulsing = false
+    @ScaledMetric private var width: CGFloat = 280
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ClaspCard(isClosed: isPaired, symbol: isPaired ? "checkmark" : "wave.3.right") {
-            EmptyView()
-        }
-        .frame(width: min(width, 320))
-        .animation(.spring(duration: 0.5, bounce: 0.3), value: isPaired)
-        .accessibilityElement()
-        .accessibilityLabel(isPaired ? Text("Clasp card, paired") : Text("Clasp card"))
+        Image("ClaspCardFront")
+            .resizable()
+            .scaledToFit()
+            .frame(width: min(width, 340))
+            .overlay(alignment: .topTrailing) {
+                Image(systemName: isPaired ? "checkmark.circle.fill" : "wave.3.right")
+                    .font(.title2.weight(.semibold))
+                    .symbolEffect(.variableColor.iterative, options: .repeating, isActive: isPulsing && !isPaired && !reduceMotion)
+                    .foregroundStyle(Color.black)
+                    .padding(Spacing.m)
+                    .accessibilityHidden(true)
+            }
+            .shadow(color: .black.opacity(0.18), radius: 24, y: 12)
+            .animation(.spring(duration: 0.5, bounce: 0.3), value: isPaired)
+            .accessibilityElement()
+            .accessibilityLabel(isPaired ? Text("Clasp card, paired") : Text("Clasp card"))
     }
 }
 
@@ -56,7 +74,16 @@ struct ClaspCardArt: View {
         Wordmark()
         ClaspGlyph()
             .frame(width: 64)
+        ClaspWordmark()
+            .frame(height: 28)
+            .foregroundStyle(Color.textPrimary)
         ClaspCardArt()
         ClaspCardArt(isPaired: true)
+        Image("ClaspCardBack")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 260)
+            .accessibilityLabel("Back of the Clasp card")
     }
+    .padding(Spacing.l)
 }

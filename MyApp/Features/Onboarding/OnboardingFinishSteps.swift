@@ -14,7 +14,7 @@ struct CardStep: View {
                 ? Text("This card now locks and unlocks your apps.")
                 : Text("Hold the top of your iPhone near your card.")
         ) {
-            ClaspCardArt(isPaired: isPaired)
+            ClaspCardArt(isPaired: isPaired, isPulsing: clasp.isScanning)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.m)
         } actions: {
@@ -88,7 +88,7 @@ struct ReadyStep: View {
                 ? Text("Lock in now to try it. Your apps stay locked until you tap your card again.")
                 : Text("Finish setting up from Home whenever you're ready.")
         ) {
-            ClaspGlyph(isClosed: true)
+            ClaspGlyph()
                 .frame(width: 56, height: 56)
         } actions: {
             if canClaspNow {

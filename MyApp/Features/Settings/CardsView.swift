@@ -11,6 +11,14 @@ struct CardsView: View {
     var body: some View {
         List {
             Section {
+                HStack(spacing: Spacing.s) {
+                    cardPhoto("ClaspCardFront")
+                    cardPhoto("ClaspCardBack")
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Clasp card")
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 if cards.isEmpty {
                     Text("No cards paired yet.")
                         .foregroundStyle(Color.textSecondary)
@@ -56,6 +64,14 @@ struct CardsView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    private func cardPhoto(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
     }
 
     private var isRenaming: Binding<Bool> {

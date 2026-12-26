@@ -73,7 +73,7 @@ struct SessionReviewView: View {
     private var summary: some View {
         let end = session.endedAt ?? .now
         return VStack(spacing: Spacing.s) {
-            ClaspGlyph(isClosed: true)
+            ClaspGlyph()
                 .frame(width: 32, height: 32)
             Text(DurationFormat.short(session.duration()))
                 .appText(.heroMetric)

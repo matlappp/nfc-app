@@ -2,12 +2,14 @@
 
 Clasp is an iPhone app that locks distracting apps until you tap a Clasp NFC card, either when you choose or on a schedule. After a session you can post it to a feed for friends. The design is minimalist and monochrome. The Xcode project and app target are still named `MyApp`; the name people see is Clasp.
 
+`AGENTS.md` carries the same context for other coding agents. When you change how the app is built or how a lock stays honest, update both files.
+
 ## Project layout
 
 `MyApp.xcodeproj` has three targets: `MyApp` (the app) and two extensions embedded in it, `ClaspShield` (shield configuration) and `ClaspSchedule` (DeviceActivity monitor). Folders sync with the project, so a new file under `MyApp/`, `ClaspShield/`, `ClaspSchedule/` or `Shared/` joins its targets without editing the project. `Shared/` belongs to both `MyApp` and `ClaspSchedule`.
 
 - `MyApp/App/`: `ClaspApp` (`@main`, the SwiftData schema, the debug demo), `RootView` (onboarding or tabs, app-wide alerts, the post sheet), `MainTabView` (Home, Schedules, Feed, Stats), `AppConfig` (URLs and limits). Settings opens as a sheet from the gear on Home.
-- `MyApp/DesignSystem/`: tokens (`Spacing`, `Radius`, `Color.textPrimary`…), `AppTextStyle` with `.appText(_:)`, button styles, `ClaspCard`, brand marks, panels, category tiles, `PostPhoto`.
+- `MyApp/DesignSystem/`: tokens (`Spacing`, `Radius`, `Color.textPrimary`…), `AppTextStyle` with `.appText(_:)`, button styles, `ClaspCard`, brand marks (`ClaspGlyph`, `ClaspWordmark`; the editable SVGs are in `Brand/` and copied into the asset catalog), panels, category tiles, `PostPhoto`.
 - `MyApp/Features/<Feature>/`: Home, Schedules, Feed (posts, who's locked in, leaderboard), Stats, Session (the sheet to describe and post a session), Settings, Onboarding.
 - `MyApp/Models/`: SwiftData models (`FocusSession`, `FocusSchedule`, `PairedCard`, `BlockMode`), `SessionCategory`, and `Preferences.swift` (`AppStorageKey`, `AppDefaults`).
 - `MyApp/Services/`: `ClaspController` (lock in, unlock, pairing, schedules; the one place that decides shields), `ScreenTimeService` (applies them), `ScheduleMonitoring` (hands schedules to DeviceActivity), `CardReader` (Core NFC), `ClaspCardLink`, `FocusStats`, `ReminderService`, `SocialService`.

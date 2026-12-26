@@ -23,14 +23,13 @@ class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         shield(for: webDomain.domain)
     }
 
-    /// Clasp's look: plain background, a closed ring, one way out.
+    /// Clasp's look: plain background, the mark, one way out.
     private func shield(for name: String?) -> ShieldConfiguration {
         let title = name.map { String(localized: "\($0) is locked") } ?? String(localized: "Locked")
-        let ring = UIImage(systemName: "circle", withConfiguration: UIImage.SymbolConfiguration(pointSize: 48, weight: .bold))?
-            .withTintColor(.label, renderingMode: .alwaysOriginal)
+        let mark = UIImage(named: "ClaspMark")?.withTintColor(.label, renderingMode: .alwaysOriginal)
         return ShieldConfiguration(
             backgroundColor: .systemBackground,
-            icon: ring,
+            icon: mark,
             title: ShieldConfiguration.Label(text: title, color: .label),
             subtitle: ShieldConfiguration.Label(
                 text: String(localized: "Tap your Clasp card to unlock your apps."),
