@@ -71,30 +71,23 @@ struct SessionReviewView: View {
     // MARK: - Sections
 
     private var summary: some View {
-        let end = session.endedAt ?? .now
-        return VStack(spacing: Spacing.s) {
-            ClaspGlyph()
-                .frame(width: 32, height: 32)
-            Text(DurationFormat.short(session.duration()))
-                .appText(.heroMetric)
-                .accessibilityLabel(DurationFormat.spoken(session.duration()))
-            Text(session.startedAt..<max(end, session.startedAt), format: .interval.hour().minute())
-                .appText(.callout)
-                .foregroundStyle(Color.textSecondary)
-            if let friend = session.joinedFriendName {
-                Label("Locked in with \(friend)", systemImage: "person.2")
-                    .appText(.caption)
-                    .foregroundStyle(Color.textSecondary)
-            }
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            MosaicPostCard(
+                authorName: String(localized: "You"),
+                startedAt: session.startedAt,
+                duration: session.duration(),
+                category: category,
+                caption: MosaicCaption.text(title: title, note: note),
+                joinedFriendName: session.joinedFriendName
+            )
             if session.endedWithEmergency {
                 Text("Ended with an emergency unlock")
                     .appText(.caption)
                     .foregroundStyle(Color.textSecondary)
+                    .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Spacing.m)
-        .accessibilityElement(children: .combine)
+        .padding(.top, Spacing.s)
     }
 
     private var details: some View {

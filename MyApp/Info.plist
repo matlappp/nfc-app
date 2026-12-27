@@ -4,5 +4,9 @@
 <dict>
 	<key>ClaspAppGroup</key>
 	<string>$(APP_GROUP_IDENTIFIER)</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Poppins-Medium.ttf</string>
+	</array>
 </dict>
 </plist>

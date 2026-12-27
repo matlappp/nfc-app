@@ -13,15 +13,15 @@ struct FeedView: View {
     @State private var kudosGiven: Set<UUID> = []
     @State private var showsLockedIn = false
     @State private var editingSession: FocusSession?
+    @State private var compactMosaic = false
 
     private let service: any SocialService = SampleSocialService()
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: Spacing.m) {
+                LazyVStack(alignment: .leading, spacing: 16) {
                     lockedInButton
-                        .padding(.bottom, Spacing.s)
                     ForEach(posts) { post in
                         FeedPostCard(
                             post: post,
@@ -31,12 +31,14 @@ struct FeedView: View {
                         )
                     }
                     Text("Friends here are samples until Clasp has accounts.")
-                        .appText(.caption)
-                        .foregroundStyle(Color.textTertiary)
+                        .font(MosaicFont.poppins(10, relativeTo: .caption2))
+                        .foregroundStyle(Color.textSecondary)
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
-                        .padding(.top, Spacing.s)
+                        .padding(.top, 8)
                 }
-                .padding(.horizontal, Spacing.l)
+                .padding(.horizontal, 12)
+                .padding(.top, Spacing.m)
                 .padding(.bottom, Spacing.xl)
             }
             .navigationTitle("Feed")
@@ -74,6 +76,12 @@ struct FeedView: View {
                 await load()
             }
         }
+        .environment(\.mosaicCompact, compactMosaic)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            compactMosaic = width > 0 && width <= 370
+        }
     }
 
     // MARK: - Sections
@@ -84,27 +92,26 @@ struct FeedView: View {
         return Button {
             showsLockedIn = true
         } label: {
-            HStack(spacing: Spacing.m) {
+            HStack(spacing: 10) {
                 AvatarStack(names: lockedIn.prefix(3).map(\.name))
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                VStack(alignment: .leading, spacing: 2) {
                     if lockedIn.isEmpty {
                         Text("No friends locked in")
-                            .appText(.headline)
+                            .font(MosaicFont.poppins(13, relativeTo: .subheadline))
                     } else {
                         Text("^[\(lockedIn.count) friend](inflect: true) locked in")
-                            .appText(.headline)
+                            .font(MosaicFont.poppins(13, relativeTo: .subheadline))
                     }
                     Text(canJoin ? "See who you can join" : "See your friends")
-                        .appText(.caption)
+                        .font(MosaicFont.poppins(11, relativeTo: .caption2))
                         .foregroundStyle(Color.textSecondary)
                 }
-                Spacer(minLength: Spacing.s)
+                Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.textTertiary)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.textSecondary)
             }
-            .padding(Spacing.m)
-            .background(Color.surfaceRaised, in: .rect(cornerRadius: Radius.m, style: .continuous))
+            .foregroundStyle(Color.textPrimary)
             .contentShape(.rect)
         }
         .buttonStyle(PressableButtonStyle())
@@ -176,7 +183,7 @@ private struct AvatarStack: View {
             }
             ForEach(Array(names.enumerated()), id: \.offset) { _, name in
                 Avatar(name: name, isHighlighted: true)
-                    .overlay(Circle().stroke(Color.surfaceRaised, lineWidth: 2))
+                    .overlay(Circle().stroke(Color.surfaceBase, lineWidth: 2))
             }
         }
         .accessibilityHidden(true)
