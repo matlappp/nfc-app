@@ -48,7 +48,7 @@ struct ClaspApp: App {
 /// Launch arguments that open Clasp on sample data, for trying it in the simulator and taking screenshots.
 /// Nothing is saved. For example:
 ///
-///     xcrun simctl launch booted <bundle ID> -ClaspDemo ready -hasCompletedOnboarding YES -ClaspTab feed
+///     xcrun simctl launch booted <bundle ID> -ClaspDemo ready -hasCompletedOnboarding YES -ClaspTab stats -ClaspStats breakdown -ClaspScope week
 ///
 /// `-ClaspDemo` takes `ready`, `locked` (a session from Home), `scheduled` (a schedule running now),
 /// `review` (the post sheet for the last session) or `friends` (who's locked in, over the feed).

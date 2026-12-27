@@ -1,153 +1,119 @@
 import SwiftData
 import SwiftUI
 
-/// Time saved, what it went to, streaks and history.
+/// Locked time: an overview of the pace, and a breakdown by day, week, month and all time.
 struct StatsView: View {
     @Query(sort: \FocusSession.startedAt, order: .reverse) private var sessions: [FocusSession]
-    @AppStorage(AppStorageKey.dailyGoalMinutes) private var goalMinutes = AppDefaults.dailyGoalMinutes
-    @State private var period: StatsPeriod = .week
-    @State private var selectedSession: FocusSession?
+    @AppStorage(AppStorageKey.statsAge) private var age = AppDefaults.statsAge
+    @AppStorage(AppStorageKey.statsTargetAge) private var targetAge = AppDefaults.statsTargetAge
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var page: StatsPage
+    @State private var scope: StatsScope = .week
+    @State private var anchor = Date.now
+    @State private var selected: FocusSession?
+    @State private var compact = false
+
+    init(page: StatsPage = .overview) {
+        var page = page
+        var scope = StatsScope.week
+        #if DEBUG
+        // `-ClaspStats breakdown` and `-ClaspScope day|week|month|all`, for screenshots.
+        if UserDefaults.standard.string(forKey: "ClaspStats") == "breakdown" {
+            page = .breakdown
+        }
+        if let name = UserDefaults.standard.string(forKey: "ClaspScope"), let stored = StatsScope(rawValue: name) {
+            scope = stored
+        }
+        #endif
+        _page = State(initialValue: page)
+        _scope = State(initialValue: scope)
+    }
 
     var body: some View {
+        let ink = StatsPalette.resolve(colorScheme)
         NavigationStack {
-            Group {
-                if sessions.isEmpty {
-                    ContentUnavailableView(
-                        "No sessions yet",
-                        systemImage: "circle.dashed",
-                        description: Text("Lock in with your card, or set a schedule, and your time shows up here.")
-                    )
-                } else {
-                    TimelineView(.everyMinute) { context in
-                        content(now: context.date)
+            ScrollViewReader { proxy in
+                TimelineView(.everyMinute) { context in
+                    let model = StatsModel(sessions: sessions, now: context.date)
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            StatsTabs(
+                                selection: page,
+                                options: [(StatsPage.overview, StatsPage.overview.title), (.breakdown, StatsPage.breakdown.title)],
+                                compact: compact
+                            ) { page = $0 }
+                            .padding(.bottom, page == .overview ? 23 : 15)
+                            .id("stats-top")
+                            switch page {
+                            case .overview:
+                                StatsOverview(
+                                    model: model,
+                                    age: $age,
+                                    targetAge: $targetAge,
+                                    compact: compact,
+                                    onExplore: { page = .breakdown }
+                                )
+                            case .breakdown:
+                                StatsBreakdown(
+                                    model: model,
+                                    sessions: sessions,
+                                    scope: $scope,
+                                    anchor: $anchor,
+                                    compact: compact
+                                ) { selected = $0 }
+                            }
+                        }
+                        .padding(.horizontal, compact ? 15 : 22)
+                        .padding(.top, Spacing.m)
+                        .padding(.bottom, Spacing.xxl * 2 + Spacing.l)
                     }
+                    .scrollDismissesKeyboard(.interactively)
+                }
+                .onChange(of: page) { _, _ in
+                    proxy.scrollTo("stats-top", anchor: .top)
+                }
+                .onChange(of: scope) { _, _ in
+                    proxy.scrollTo("stats-top", anchor: .top)
+                }
+                .onChange(of: anchor) { _, _ in
+                    proxy.scrollTo("stats-top", anchor: .top)
                 }
             }
+            .background(Color.surfaceBase.ignoresSafeArea())
             .navigationTitle("Stats")
-            .sheet(item: $selectedSession) { session in
+            .sheet(item: $selected) { session in
                 SessionReviewView(session: session, isJustFinished: false)
             }
         }
+        .foregroundStyle(ink.foreground)
+        .tint(ink.foreground)
+        .environment(\.statsPalette, ink)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            compact = width > 0 && width <= 360
+        }
+        .onChange(of: age) { _, _ in clampAges() }
+        .onChange(of: targetAge) { _, _ in clampAges() }
+        .task { clampAges() }
     }
 
-    private func content(now: Date) -> some View {
-        let summary = StatsSummary(
-            sessions: sessions,
-            period: period,
-            goalSeconds: TimeInterval(goalMinutes * 60),
-            now: now
-        )
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.xl) {
-                Picker("Period", selection: $period) {
-                    ForEach(StatsPeriod.allCases) { period in
-                        Text(period.title).tag(period)
-                    }
-                }
-                .pickerStyle(.segmented)
-
-                TimeSavedHeader(summary: summary, period: period)
-                FocusChart(days: summary.days, goalSeconds: summary.goalSeconds, period: period)
-                if summary.hasCategories {
-                    CategoryBreakdownView(totals: summary.categories)
-                }
-                if !summary.activities.isEmpty {
-                    TopActivitiesView(activities: summary.activities)
-                }
-                StatGrid(summary: summary, period: period)
-                RecentSessionsView(sessions: Array(sessions.prefix(10)), now: now) { session in
-                    selectedSession = session
-                }
-            }
-            .padding(.horizontal, Spacing.l)
-            .padding(.bottom, Spacing.xl)
-        }
-        .animation(.smooth, value: period)
+    /// Age stays between 1 and 119, and the projection always ends later.
+    private func clampAges() {
+        let nextAge = min(119, max(1, age))
+        let nextTarget = min(120, max(nextAge + 1, targetAge))
+        if age != nextAge { age = nextAge }
+        if targetAge != nextTarget { targetAge = nextTarget }
     }
 }
 
-/// The big number: time the apps were locked, which is time you got back.
-private struct TimeSavedHeader: View {
-    let summary: StatsSummary
-    let period: StatsPeriod
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            SectionLabel("Time saved")
-            Text(DurationFormat.short(summary.totalSeconds))
-                .appText(.heroMetric)
-                .contentTransition(.numericText())
-                .accessibilityLabel(DurationFormat.spoken(summary.totalSeconds))
-            Text(period == .week ? "away from your apps in the last 7 days" : "away from your apps in the last 30 days")
-                .appText(.callout)
-                .foregroundStyle(Color.textSecondary)
-            if let change = summary.change {
-                Label {
-                    changeText(change, amount: DurationFormat.short(abs(change)))
-                        .accessibilityLabel(changeText(change, amount: DurationFormat.spoken(abs(change))))
-                } icon: {
-                    Image(systemName: change >= 0 ? "arrow.up.right" : "arrow.down.right")
-                }
-                .appText(.caption)
-                .foregroundStyle(Color.textSecondary)
-                .padding(.top, Spacing.xs)
-            }
-            Text("\(DurationFormat.short(summary.allTimeSeconds)) saved since you started")
-                .appText(.caption)
-                .foregroundStyle(Color.textSecondary)
-                .accessibilityLabel(Text("\(DurationFormat.spoken(summary.allTimeSeconds)) saved since you started"))
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Whole sentences, so each language can order "more" and "less" its own way.
-    private func changeText(_ change: TimeInterval, amount: String) -> Text {
-        change >= 0
-            ? Text("\(amount) more than the \(period.days) days before")
-            : Text("\(amount) less than the \(period.days) days before")
-    }
-}
-
-private struct StatGrid: View {
-    let summary: StatsSummary
-    let period: StatsPeriod
-
-    var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: Spacing.s), GridItem(.flexible(), spacing: Spacing.s)], spacing: Spacing.s) {
-            StatTile(title: "Streak", value: days(summary.currentStreak))
-            StatTile(title: "Best streak", value: days(summary.longestStreak))
-            StatTile(
-                title: "Goal met",
-                value: "\(summary.daysMeetingGoal)/\(period.days)",
-                spokenValue: String(localized: "\(summary.daysMeetingGoal) of \(period.days) days")
-            )
-            StatTile(title: "Sessions", value: summary.sessionCount.formatted())
-            StatTile(
-                title: "Average",
-                value: DurationFormat.short(summary.averageSessionSeconds),
-                spokenValue: DurationFormat.spoken(summary.averageSessionSeconds)
-            )
-            StatTile(
-                title: "Longest",
-                value: DurationFormat.short(summary.longestSessionSeconds),
-                spokenValue: DurationFormat.spoken(summary.longestSessionSeconds)
-            )
-            StatTile(
-                title: "Scheduled",
-                value: DurationFormat.short(summary.scheduledSeconds),
-                spokenValue: DurationFormat.spoken(summary.scheduledSeconds)
-            )
-            StatTile(title: "With friends", value: summary.sessionsWithFriends.formatted())
-        }
-    }
-
-    private func days(_ count: Int) -> String {
-        String(AttributedString(localized: "^[\(count) day](inflect: true)").characters)
-    }
-}
-
-#Preview {
+#Preview("Overview") {
     StatsView()
+        .previewEnvironment()
+}
+
+#Preview("Breakdown") {
+    StatsView(page: .breakdown)
         .previewEnvironment()
 }
 

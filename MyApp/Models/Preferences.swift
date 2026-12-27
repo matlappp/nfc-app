@@ -11,16 +11,25 @@ nonisolated enum AppStorageKey {
     static let reminderMinutes = "reminderMinutes"
     static let displayName = "displayName"
     static let selectedModeID = "selectedModeID"
+    /// Age used by the Stats projection.
+    static let statsAge = "statsAge"
+    /// Age the Stats projection runs to.
+    static let statsTargetAge = "statsTargetAge"
 
     static let all = [
         hasCompletedOnboarding, dailyGoalMinutes, strictMode, haptics, appearance,
         reminderEnabled, reminderMinutes, displayName, selectedModeID,
+        statsAge, statsTargetAge,
     ]
 }
 
 /// Default values that more than one screen needs.
 nonisolated enum AppDefaults {
     static let dailyGoalMinutes = 120
+    /// The projection starts here until someone types their age.
+    static let statsAge = 19
+    /// The projection runs to this age until someone changes it.
+    static let statsTargetAge = 80
     /// 9:00 PM, in minutes after midnight.
     static let reminderMinutes = 21 * 60
     static let goalOptions = [30, 60, 90, 120, 180, 240]
