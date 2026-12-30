@@ -68,15 +68,23 @@ final class ClaspController {
     func clasp(with mode: BlockMode, for lockIn: LockInContext? = nil) async -> Bool {
         guard !isClasped, !isScanning else { return false }
         do {
-            guard screenTime.isAuthorized else { throw ClaspError.screenTimeNotAllowed }
-            let selection = mode.selection
-            guard !selection.isEmpty || screenTime.isSimulated else { throw ClaspError.noAppsChosen }
+            // Practice mode can start a session before Screen Time or a real card exists.
+            // Shields still apply when both are ready, so a practice lock can be a real one.
+            if !isPracticing {
+                guard screenTime.isAuthorized else { throw ClaspError.screenTimeNotAllowed }
+                guard !mode.selection.isEmpty || screenTime.isSimulated else { throw ClaspError.noAppsChosen }
+            }
+            #if DEBUG
+            if isPracticing { ensurePracticeCard() }
+            #endif
             let cards = pairedCardIDs()
             guard !cards.isEmpty else { throw ClaspError.noCardPaired }
 
             try await scanCard(for: .clasp, accepting: cards)
 
-            screenTime.shield(selection, preventAppRemoval: isStrict)
+            if screenTime.isAuthorized, !mode.selection.isEmpty {
+                screenTime.shield(mode.selection, preventAppRemoval: isStrict)
+            }
             let session = FocusSession(
                 modeID: mode.id,
                 modeName: mode.name,
@@ -146,6 +154,29 @@ final class ClaspController {
             return false
         }
     }
+
+    #if DEBUG
+    /// True when scans stand in for a card that isn't here yet. Release builds leave this false.
+    var isPracticing: Bool {
+        defaults.bool(forKey: AppStorageKey.practiceCard)
+    }
+
+    /// Turns practice on or off. Off is refused while locked in, so a practice lock can still be unlocked.
+    /// Returns false when the change was refused.
+    @discardableResult
+    func setPracticeCard(_ enabled: Bool) -> Bool {
+        if !enabled, isLockedIn { return false }
+        defaults.set(enabled, forKey: AppStorageKey.practiceCard)
+        if enabled {
+            ensurePracticeCard()
+        } else {
+            removePracticeCard()
+        }
+        return true
+    }
+    #else
+    var isPracticing: Bool { false }
+    #endif
 
     /// While locked in, the last card can't be removed: it's the way back in.
     func canRemove(_ card: PairedCard) -> Bool {
@@ -270,8 +301,31 @@ final class ClaspController {
     private func scanCard(for purpose: CardScanPurpose, accepting accepted: Set<String>?) async throws -> String {
         isScanning = true
         defer { isScanning = false }
+        #if DEBUG
+        if isPracticing {
+            return try await SimulatedCardReader().scan(for: purpose, accepting: accepted)
+        }
+        #endif
         return try await cardReader.scan(for: purpose, accepting: accepted)
     }
+
+    #if DEBUG
+    private func ensurePracticeCard() {
+        let cardID = SimulatedCardReader.cardID
+        let existing = fetch(FetchDescriptor<PairedCard>(predicate: #Predicate { $0.cardID == cardID }))
+        guard existing.isEmpty else { return }
+        context.insert(PairedCard(cardID: cardID, name: String(localized: "Practice card")))
+        save()
+    }
+
+    private func removePracticeCard() {
+        let cardID = SimulatedCardReader.cardID
+        for card in fetch(FetchDescriptor<PairedCard>(predicate: #Predicate { $0.cardID == cardID })) {
+            context.delete(card)
+        }
+        save()
+    }
+    #endif
 
     private func end(_ session: FocusSession, emergency: Bool, now: Date = .now) {
         if let schedule = schedule(for: session) {

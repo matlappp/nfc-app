@@ -13,6 +13,9 @@ struct HomeView: View {
     @AppStorage(AppStorageKey.selectedModeID) private var selectedModeID = ""
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var goalMinutes = AppDefaults.dailyGoalMinutes
     @AppStorage(AppStorageKey.answeredInvites) private var answeredInvites = ""
+    #if DEBUG
+    @AppStorage(AppStorageKey.practiceCard) private var practiceCard = false
+    #endif
     @State private var showsEmergencyConfirmation = false
     @State private var showsSettings = false
     @State private var showsChallenges = false
@@ -190,13 +193,17 @@ struct HomeView: View {
     private func detail(_ state: HomeState) -> some View {
         switch state {
         case .lockedIn:
-            if let session = clasp.activeSession {
-                if let friend = session.joinedFriendName {
-                    Text("\(session.modeName) with \(friend) · since \(session.startedAt, format: .dateTime.hour().minute())")
-                } else {
-                    Text("\(session.modeName) · since \(session.startedAt, format: .dateTime.hour().minute())")
-                }
+            #if DEBUG
+            if practiceCard, !practiceShields {
+                Text("Practice lock. Your apps stay available.")
+            } else if let session = clasp.activeSession {
+                lockedDetail(session)
             }
+            #else
+            if let session = clasp.activeSession {
+                lockedDetail(session)
+            }
+            #endif
         case .scheduled:
             if let session = shownSession, let end = scheduledEnd {
                 Text("\(session.modeName) schedule · until \(end, format: .dateTime.hour().minute())")
@@ -208,8 +215,23 @@ struct HomeView: View {
         case .needsApps:
             Text("Pick the apps \(currentMode?.name ?? String(localized: "Focus")) locks.")
         case .ready:
+            #if DEBUG
+            if practiceCard {
+                Text("Tap Scan. It stands in for your card.")
+            } else {
+                Text("Tap Scan, then hold your card near your iPhone.")
+            }
+            #else
             Text("Tap Scan, then hold your card near your iPhone.")
+            #endif
         }
+    }
+
+    private func lockedDetail(_ session: FocusSession) -> Text {
+        if let friend = session.joinedFriendName {
+            return Text("\(session.modeName) with \(friend) · since \(session.startedAt, format: .dateTime.hour().minute())")
+        }
+        return Text("\(session.modeName) · since \(session.startedAt, format: .dateTime.hour().minute())")
     }
 
     private func actions(_ state: HomeState) -> some View {
@@ -235,6 +257,16 @@ struct HomeView: View {
             .disabled(clasp.isScanning)
             .accessibilityHint(state.actionHint)
             .accessibilityIdentifier("home.primary")
+
+            #if DEBUG
+            if !practiceCard, state == .needsScreenTime || state == .needsCard {
+                Button("Try without a card") {
+                    clasp.setPracticeCard(true)
+                }
+                .buttonStyle(.claspSecondary)
+                .accessibilityIdentifier("home.practiceCard")
+            }
+            #endif
 
             footer(state)
                 .frame(minHeight: 44)
@@ -302,6 +334,12 @@ struct HomeView: View {
     private var state: HomeState {
         if clasp.isClasped { return .lockedIn }
         if !clasp.scheduledSessions.isEmpty { return .scheduled }
+        #if DEBUG
+        // Practice skips the card and Screen Time gates so rooms and lock-ins can be tried first.
+        if practiceCard {
+            return currentMode == nil ? .needsApps : .ready
+        }
+        #endif
         if !clasp.screenTime.isAuthorized { return .needsScreenTime }
         if cards.isEmpty { return .needsCard }
         if currentMode == nil { return .needsApps }
@@ -332,6 +370,13 @@ struct HomeView: View {
             }
             .min { $0.start < $1.start }
     }
+
+    #if DEBUG
+    /// Shields are real only when Screen Time is allowed and the mode actually has apps.
+    private var practiceShields: Bool {
+        clasp.screenTime.isAuthorized && !(currentMode?.selection.isEmpty ?? true)
+    }
+    #endif
 
     private var goalSeconds: TimeInterval {
         TimeInterval(goalMinutes * 60)

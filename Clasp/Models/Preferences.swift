@@ -17,11 +17,13 @@ nonisolated enum AppStorageKey {
     static let statsTargetAge = "statsTargetAge"
     /// Challenge invitations already answered, as IDs separated by commas.
     static let answeredInvites = "answeredInvites"
+    /// Debug only. Scans succeed without a Clasp card. Release builds ignore it.
+    static let practiceCard = "practiceCard"
 
     static let all = [
         hasCompletedOnboarding, dailyGoalMinutes, strictMode, haptics, appearance,
         reminderEnabled, reminderMinutes, displayName, selectedModeID,
-        statsAge, statsTargetAge, answeredInvites,
+        statsAge, statsTargetAge, answeredInvites, practiceCard,
     ]
 }
 

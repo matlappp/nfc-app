@@ -28,8 +28,14 @@ struct CardStep: View {
                 .buttonStyle(.claspPrimary)
                 .disabled(clasp.isScanning)
                 .accessibilityIdentifier("onboarding.pairCard")
-                Button("I don't have a card yet") { flow.next() }
-                    .buttonStyle(.claspSecondary)
+                Button("I don't have a card yet") {
+                    #if DEBUG
+                    clasp.setPracticeCard(true)
+                    #else
+                    flow.next()
+                    #endif
+                }
+                .buttonStyle(.claspSecondary)
             }
         }
         .claspFeedback(.success, trigger: isPaired)

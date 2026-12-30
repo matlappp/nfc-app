@@ -155,6 +155,9 @@ struct JoinRoomButton: View {
     @Environment(ClaspController.self) private var clasp
     @Query(sort: \BlockMode.createdAt) private var modes: [BlockMode]
     @AppStorage(AppStorageKey.selectedModeID) private var selectedModeID = ""
+    #if DEBUG
+    @AppStorage(AppStorageKey.practiceCard) private var practiceCard = false
+    #endif
     let room: FocusRoom
     let host: Friend
     @State private var isConfirming = false
@@ -177,7 +180,15 @@ struct JoinRoomButton: View {
                     join()
                 }
             } message: {
+                #if DEBUG
+                if practiceCard {
+                    Text("You'll lock in with \(host.firstName). No card needed.")
+                } else {
+                    Text("Hold your card near your iPhone to lock \(mode?.name ?? String(localized: "your apps")). Your session shows up next to \(host.firstName)'s.")
+                }
+                #else
                 Text("Hold your card near your iPhone to lock \(mode?.name ?? String(localized: "your apps")). Your session shows up next to \(host.firstName)'s.")
+                #endif
             }
         }
     }

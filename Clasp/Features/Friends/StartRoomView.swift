@@ -6,6 +6,9 @@ struct StartRoomView: View {
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \BlockMode.createdAt) private var modes: [BlockMode]
     @AppStorage(AppStorageKey.selectedModeID) private var selectedModeID = ""
+    #if DEBUG
+    @AppStorage(AppStorageKey.practiceCard) private var practiceCard = false
+    #endif
     /// Called just before the sheet closes. The scan starts after it has.
     var onStart: (BlockMode, LockInContext) -> Void
 
@@ -50,7 +53,15 @@ struct StartRoomView: View {
                 Button {
                     start()
                 } label: {
+                    #if DEBUG
+                    if practiceCard {
+                        Label("Start room", systemImage: "wave.3.right")
+                    } else {
+                        Label("Scan to start", systemImage: "wave.3.right")
+                    }
+                    #else
                     Label("Scan to start", systemImage: "wave.3.right")
+                    #endif
                 }
                 .buttonStyle(.claspPrimary)
                 .disabled(modes.isEmpty)

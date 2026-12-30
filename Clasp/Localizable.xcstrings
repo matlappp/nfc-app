@@ -948,6 +948,15 @@
     "Post" : {
 
     },
+    "Practice" : {
+
+    },
+    "Practice card" : {
+
+    },
+    "Practice lock. Your apps stay available." : {
+
+    },
     "Preferences" : {
 
     },
@@ -1021,6 +1030,9 @@
 
     },
     "Scans your card, then unlocks your apps." : {
+
+    },
+    "Scans, rooms and lock-ins work without a Clasp card. Apps lock only when Screen Time is on and the mode has apps. Turn this off when your card arrives." : {
 
     },
     "Schedule" : {
@@ -1152,6 +1164,9 @@
     "Tap Scan, then hold your card near your iPhone." : {
 
     },
+    "Tap Scan. It stands in for your card." : {
+
+    },
     "Tap a day for details" : {
 
     },
@@ -1245,6 +1260,9 @@
     "Total time protected" : {
 
     },
+    "Try without a card" : {
+
+    },
     "Turn On" : {
 
     },
@@ -1252,6 +1270,9 @@
 
     },
     "Unlock before erasing data." : {
+
+    },
+    "Unlock before turning this off. Scans stand in for your card until then." : {
 
     },
     "Unlock to change this mode." : {
@@ -1335,6 +1356,9 @@
           }
         }
       }
+    },
+    "You'll lock in with %@. No card needed." : {
+
     },
     "You're in" : {
 
