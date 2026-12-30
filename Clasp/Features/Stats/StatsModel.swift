@@ -82,7 +82,25 @@ struct StatsModel {
     /// Minutes per day over the last 30 days, counting days with nothing locked.
     var pace: Double { minutes(in: recent) / 30 }
 
-    var recentActiveDays: Int { activeDayCount(in: recent) }
+    /// Locked minutes over the last 30 days, counting days with nothing locked.
+    var recentMinutes: Double { minutes(in: recent) }
+
+    /// Days in a row with locked time, counting back from today. Today with none yet doesn't break it.
+    var currentStreak: Int {
+        let active = daysWithLockedTime()
+        var day = today
+        if !active.contains(day) {
+            guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }
+            day = yesterday
+        }
+        var streak = 0
+        while active.contains(day) {
+            streak += 1
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = previous
+        }
+        return streak
+    }
 
     var allMinutes: Double { slices.reduce(0) { $0 + $1.minutes } }
 
@@ -161,10 +179,6 @@ struct StatsModel {
     func minutes(on day: Date) -> Double {
         let start = calendar.startOfDay(for: day)
         return slices.filter { $0.day == start }.reduce(0) { $0 + $1.minutes }
-    }
-
-    func activeDayCount(in span: DaySpan) -> Int {
-        Set(slices(in: span).filter { $0.minutes > 0 }.map(\.day)).count
     }
 
     func sessionCount(in span: DaySpan) -> Int {
@@ -266,6 +280,14 @@ struct StatsModel {
     }
 
     // MARK: - Private
+
+    private func daysWithLockedTime() -> Set<Date> {
+        var totals: [Date: Double] = [:]
+        for slice in slices where slice.minutes > 0 {
+            totals[slice.day, default: 0] += slice.minutes
+        }
+        return Set(totals.filter { $0.value * 60 >= FocusStats.minimumDaySeconds }.keys)
+    }
 
     private var recent: DaySpan {
         let start = calendar.date(byAdding: .day, value: -29, to: today) ?? today

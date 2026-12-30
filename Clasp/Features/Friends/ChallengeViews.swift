@@ -250,6 +250,117 @@ struct NewChallengeView: View {
     }
 }
 
+/// Challenges, in front: the ones you've started and invitations waiting.
+struct ChallengesView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \FocusChallenge.createdAt, order: .reverse) private var challenges: [FocusChallenge]
+    @Query private var sessions: [FocusSession]
+    @AppStorage(AppStorageKey.answeredInvites) private var answeredInvites = ""
+
+    @State private var friends: [Friend] = []
+    @State private var invites: [ChallengeInvite] = []
+    @State private var composer: ChallengeComposer?
+    private let social: any SocialService = SampleSocialService()
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    if challenges.isEmpty && pendingInvites.isEmpty {
+                        Text("Create a focus challenge with your friends.")
+                            .appText(.caption)
+                            .foregroundStyle(Color.textSecondary)
+                    }
+                    ForEach(pendingInvites) { invite in
+                        Button {
+                            composer = .invite(invite)
+                        } label: {
+                            HStack {
+                                Text("Invitation from \(invite.senderName)")
+                                    .appText(.callout)
+                                Spacer(minLength: Spacing.s)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundStyle(Color.textSecondary)
+                            }
+                            .frame(minHeight: 52)
+                            .padding(.horizontal, Spacing.m)
+                            .cardSurface(cornerRadius: Radius.button)
+                            .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    ForEach(challenges) { challenge in
+                        NavigationLink {
+                            ChallengeDetailView(challenge: challenge)
+                        } label: {
+                            ChallengeCard(challenge: challenge, progress: challenge.progress(from: sessions))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(Spacing.l)
+            }
+            .foregroundStyle(Color.textPrimary)
+            .claspPage()
+            .claspTitle(Text("Challenges"))
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") { dismiss() }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        composer = .new
+                    } label: {
+                        Label("New", systemImage: "plus")
+                    }
+                    .accessibilityIdentifier("challenges.new")
+                }
+            }
+            .sheet(item: $composer) { composer in
+                composerSheet(composer)
+                    .claspSheet()
+            }
+            .task { await load() }
+            .refreshable { await load() }
+        }
+    }
+
+    @ViewBuilder
+    private func composerSheet(_ composer: ChallengeComposer) -> some View {
+        switch composer {
+        case .new:
+            NewChallengeView(friends: friends)
+        case .invite(let invite):
+            InvitationView(invite: invite)
+        }
+    }
+
+    private var pendingInvites: [ChallengeInvite] {
+        let answered = Set(answeredInvites.split(separator: ",").map(String.init))
+        return invites.filter { !answered.contains($0.id.uuidString) }
+    }
+
+    private func load() async {
+        async let friends = social.friends()
+        async let invites = social.challengeInvites()
+        self.friends = (try? await friends) ?? []
+        self.invites = (try? await invites) ?? []
+    }
+
+    private enum ChallengeComposer: Identifiable {
+        case new
+        case invite(ChallengeInvite)
+
+        var id: String {
+            switch self {
+            case .new: "new"
+            case .invite(let invite): invite.id.uuidString
+            }
+        }
+    }
+}
+
 /// A friend's challenge: join it or decline.
 struct InvitationView: View {
     @Environment(\.dismiss) private var dismiss
@@ -310,5 +421,10 @@ struct InvitationView: View {
 
 #Preview("New") {
     NewChallengeView(friends: [])
+        .previewEnvironment()
+}
+
+#Preview("Challenges") {
+    ChallengesView()
         .previewEnvironment()
 }

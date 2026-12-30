@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Total locked time, the last 30 days, and where that pace leads.
+/// Total locked time, the current streak, time saved, and where that pace leads.
 struct StatsOverview: View {
     var model: StatsModel
     @Binding var age: Int
@@ -68,15 +68,15 @@ struct StatsOverview: View {
     private var metrics: some View {
         HStack(alignment: .top, spacing: 0) {
             metric(
-                text: StatsModel.durationText(model.pace),
-                spoken: DurationFormat.spoken(model.pace * 60),
-                caption: "Daily average · last 30 days"
+                text: "\(model.currentStreak)",
+                spoken: String(localized: "\(model.currentStreak) day streak"),
+                caption: "Day streak"
             )
             .padding(.trailing, 12)
             metric(
-                text: "\(model.recentActiveDays) / 30",
-                spoken: String(localized: "\(model.recentActiveDays) of 30 days"),
-                caption: "Active days · last 30 days"
+                text: StatsModel.durationText(model.recentMinutes),
+                spoken: String(localized: "\(DurationFormat.spoken(model.recentMinutes * 60)) saved in the last 30 days"),
+                caption: "Time saved · last 30 days"
             )
             .padding(.leading, 17)
             .overlay(alignment: .leading) {

@@ -78,20 +78,16 @@ struct StatsBreakdown: View {
     }
 
     private func total(_ minutes: Double, span: DaySpan) -> some View {
-        let days = model.activeDayCount(in: span)
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Total locked time")
                 .font(ClaspFont.poppins(11, relativeTo: .caption2))
                 .foregroundStyle(Color.textSecondary)
                 .padding(.bottom, 9)
             StatsTimeText(minutes: minutes, size: compact ? 36 : 42, unitSize: 18, tracking: -1.9)
                 .foregroundStyle(Color.textPrimary)
-            HStack(spacing: 22) {
-                count(model.sessionCount(in: span), singular: "session", plural: "sessions")
-                count(days, singular: "active day", plural: "active days")
-            }
-            .padding(.top, 12)
-            .padding(.bottom, 18)
+            count(model.sessionCount(in: span), singular: "session", plural: "sessions")
+                .padding(.top, 12)
+                .padding(.bottom, 18)
         }
     }
 

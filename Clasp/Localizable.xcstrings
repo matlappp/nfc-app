@@ -43,6 +43,9 @@
     "%@ on" : {
 
     },
+    "%@ saved in the last 30 days" : {
+
+    },
     "%@ schedule · until %@" : {
       "localizations" : {
         "en" : {
@@ -176,6 +179,9 @@
         }
       }
     },
+    "%lld day streak" : {
+
+    },
     "%lld in room" : {
 
     },
@@ -188,9 +194,6 @@
           }
         }
       }
-    },
-    "%lld of 30 days" : {
-
     },
     "%lld open" : {
 
@@ -269,9 +272,6 @@
 
     },
     "Access is off. You can turn it on later in Settings." : {
-
-    },
-    "Active days · last 30 days" : {
 
     },
     "Add another" : {
@@ -430,9 +430,6 @@
     "Creative" : {
 
     },
-    "Daily average · last 30 days" : {
-
-    },
     "Daily goal" : {
 
     },
@@ -449,6 +446,9 @@
 
     },
     "Day" : {
+
+    },
+    "Day streak" : {
 
     },
     "Decline" : {
@@ -679,9 +679,6 @@
 
     },
     "Leaderboard" : {
-
-    },
-    "Left" : {
 
     },
     "Less phone.\nMore life." : {
@@ -1062,6 +1059,9 @@
     "Sessions" : {
 
     },
+    "Set a locked-time goal with friends." : {
+
+    },
     "Settings" : {
 
     },
@@ -1093,6 +1093,9 @@
 
     },
     "Solo sessions" : {
+
+    },
+    "Start a challenge" : {
 
     },
     "Start a room" : {
@@ -1210,6 +1213,9 @@
 
     },
     "Time locked in" : {
+
+    },
+    "Time saved · last 30 days" : {
 
     },
     "Time to lock in" : {
@@ -1373,12 +1379,6 @@
 
     },
     "^[%lld website](inflect: true)" : {
-
-    },
-    "active day" : {
-
-    },
-    "active days" : {
 
     },
     "all time" : {

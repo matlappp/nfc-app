@@ -9,11 +9,16 @@ struct HomeView: View {
     @Query private var cards: [PairedCard]
     @Query(sort: \FocusSession.startedAt, order: .reverse) private var sessions: [FocusSession]
     @Query(sort: \FocusSchedule.createdAt) private var schedules: [FocusSchedule]
+    @Query(sort: \FocusChallenge.createdAt, order: .reverse) private var challenges: [FocusChallenge]
     @AppStorage(AppStorageKey.selectedModeID) private var selectedModeID = ""
     @AppStorage(AppStorageKey.dailyGoalMinutes) private var goalMinutes = AppDefaults.dailyGoalMinutes
+    @AppStorage(AppStorageKey.answeredInvites) private var answeredInvites = ""
     @State private var showsEmergencyConfirmation = false
     @State private var showsSettings = false
+    @State private var showsChallenges = false
     @State private var editingMode: BlockMode?
+    @State private var invites: [ChallengeInvite] = []
+    private let social: any SocialService = SampleSocialService()
 
     var body: some View {
         let state = state
@@ -23,6 +28,8 @@ struct HomeView: View {
             card(state)
             status(state)
                 .padding(.top, Spacing.xl)
+            challengeRow
+                .padding(.top, Spacing.l)
             Spacer(minLength: Spacing.m)
             actions(state)
         }
@@ -50,6 +57,11 @@ struct HomeView: View {
             SettingsView()
                 .claspSheet()
         }
+        .sheet(isPresented: $showsChallenges, onDismiss: { Task { await loadInvites() } }) {
+            ChallengesView()
+                .claspSheet()
+        }
+        .task { await loadInvites() }
     }
 
     // MARK: - Sections
@@ -80,7 +92,7 @@ struct HomeView: View {
                 symbol: state.isLocked ? "lock.fill" : "wave.3.right",
                 isPulsing: clasp.isScanning
             ) {
-                cardContent(state)
+                EmptyView()
             }
             .frame(maxWidth: 380)
         }
@@ -92,32 +104,73 @@ struct HomeView: View {
         .accessibilityIdentifier("home.card")
     }
 
-    @ViewBuilder
-    private func cardContent(_ state: HomeState) -> some View {
-        switch state {
-        case .lockedIn:
-            if let session = clasp.activeSession {
-                VStack(spacing: Spacing.xs) {
-                    CardTimer {
-                        Text(session.startedAt, style: .timer)
-                    }
-                    Text("Locked in")
-                        .appText(.label)
+    /// The challenge in progress, or the newest one. Opens the challenge list.
+    private var challengeRow: some View {
+        Button {
+            showsChallenges = true
+        } label: {
+            HStack(spacing: Spacing.s) {
+                Image(systemName: "trophy")
+                    .font(.body)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    challengeTitle
+                        .appText(.callout)
+                        .lineLimit(1)
+                    challengeDetail
+                        .appText(.footnote)
+                        .foregroundStyle(Color.textSecondary)
+                        .lineLimit(1)
                 }
+                Spacer(minLength: Spacing.s)
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundStyle(Color.textSecondary)
             }
-        case .scheduled:
-            if let end = scheduledEnd, end > .now {
-                VStack(spacing: Spacing.xs) {
-                    CardTimer {
-                        Text(timerInterval: Date.now...end, countsDown: true)
-                    }
-                    Text("Left")
-                        .appText(.label)
-                }
-            }
-        default:
-            EmptyView()
+            .padding(.horizontal, Spacing.m)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            .cardSurface(cornerRadius: Radius.button)
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.challenges")
+    }
+
+    private var challengeTitle: Text {
+        if let featuredChallenge {
+            return Text(featuredChallenge.title)
+        }
+        if let invite = pendingInvite {
+            return Text("Invitation from \(invite.senderName)")
+        }
+        return Text("Start a challenge")
+    }
+
+    private var challengeDetail: Text {
+        if let featuredChallenge {
+            let progress = featuredChallenge.progress(from: sessions)
+            return Text("\(DurationFormat.short(progress)) of \(DurationFormat.short(featuredChallenge.goalSeconds))")
+        }
+        if let pendingInvite {
+            return Text(pendingInvite.title)
+        }
+        return Text("Set a locked-time goal with friends.")
+    }
+
+    /// Newest challenge that still has time left, otherwise the newest one.
+    private var featuredChallenge: FocusChallenge? {
+        challenges.first { $0.progress(from: sessions) < $0.goalSeconds } ?? challenges.first
+    }
+
+    /// The first invitation that hasn't been answered. Sample data until Clasp has accounts.
+    private var pendingInvite: ChallengeInvite? {
+        let answered = Set(answeredInvites.split(separator: ",").map(String.init))
+        return invites.first { !answered.contains($0.id.uuidString) }
+    }
+
+    private func loadInvites() async {
+        invites = (try? await social.challengeInvites()) ?? []
     }
 
     private func status(_ state: HomeState) -> some View {
@@ -361,19 +414,6 @@ enum HomeState {
         case .ready: Text("Scans your card, then locks your apps.")
         case .lockedIn, .scheduled: Text("Scans your card, then unlocks your apps.")
         }
-    }
-}
-
-/// The big number on the card.
-private struct CardTimer<Label: View>: View {
-    @ViewBuilder var label: Label
-
-    var body: some View {
-        label
-            .font(ClaspFont.poppins(46, relativeTo: .largeTitle).monospacedDigit())
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
     }
 }
 
