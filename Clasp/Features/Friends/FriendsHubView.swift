@@ -1,12 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// Friends: their open rooms and solo sessions, your challenges, and everyone you've added.
+/// Friends: the room you're in, their open rooms and solo sessions, your challenges, and everyone you've added.
 struct FriendsHubView: View {
     @Environment(ClaspController.self) private var clasp
     @Query(sort: \FocusChallenge.createdAt) private var challenges: [FocusChallenge]
     @Query private var sessions: [FocusSession]
     @AppStorage(AppStorageKey.answeredInvites) private var answeredInvites = ""
+    @AppStorage(AppStorageKey.displayName) private var displayName = ""
 
     @State private var friends: [Friend] = []
     @State private var rooms: [FocusRoom] = []
@@ -14,6 +15,8 @@ struct FriendsHubView: View {
     @State private var isSearching = false
     @State private var query = ""
     @State private var sheet: HubSheet?
+    /// The room screen to push. Set when a lock-in succeeds, and again from View room.
+    @State private var openRoomSessionID: UUID?
     /// A room to start once its sheet has closed, so the scan and any error appear over this screen.
     @State private var pendingRoom: (mode: BlockMode, lockIn: LockInContext)?
     @FocusState private var searchIsFocused: Bool
@@ -24,6 +27,7 @@ struct FriendsHubView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 liveOverview
+                yourRoomSection
                 openRooms
                 if !soloFriends.isEmpty {
                     soloSection
@@ -49,6 +53,14 @@ struct FriendsHubView: View {
             ToolbarItem(placement: .primaryAction) {
                 InviteLink(title: "Add friend")
             }
+        }
+        .navigationDestination(item: $openRoomSessionID) { id in
+            ActiveRoomView(sessionID: id, friends: friends, rooms: rooms)
+        }
+        .onChange(of: clasp.activeSession?.id) { _, newID in
+            guard let session = clasp.activeSession, session.id == newID, session.isActive else { return }
+            guard session.isRoom == true || session.joinedFriendName != nil else { return }
+            openRoomSessionID = session.id
         }
         .sheet(item: $sheet, onDismiss: startPendingRoom) { sheet in
             Group {
@@ -100,32 +112,59 @@ struct FriendsHubView: View {
         }
     }
 
+    /// The session you're in, once starting or joining a room has succeeded.
+    private var yourSession: FocusSession? {
+        guard let session = clasp.activeSession, session.isActive else { return nil }
+        guard session.isRoom == true || session.joinedFriendName != nil else { return nil }
+        return session
+    }
+
+    @ViewBuilder
+    private var yourRoomSection: some View {
+        if let session = yourSession {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionHeader("Your room")
+                YourRoomCard(room: RoomPresentation.make(
+                    session: session,
+                    friends: friends,
+                    rooms: rooms,
+                    viewerName: displayName
+                )) {
+                    openRoomSessionID = session.id
+                }
+            }
+        }
+    }
+
+    /// Open rooms, without the one you just joined.
+    private var otherRooms: [FocusRoom] {
+        guard let name = yourSession?.joinedFriendName else { return rooms }
+        return rooms.filter { friend($0.hostID)?.name != name }
+    }
+
     private var openRooms: some View {
-        let mine = clasp.activeSession.flatMap { $0.isRoom == true ? $0 : nil }
+        let listed = otherRooms
         return VStack(alignment: .leading, spacing: 12) {
             SectionHeader("Open rooms") {
-                SectionCaption(text: Text("\(rooms.count + (mine == nil ? 0 : 1)) open"))
+                SectionCaption(text: Text("\(listed.count) open"))
             }
-            if let mine {
-                MyRoomCard(session: mine)
-            }
-            if rooms.isEmpty && mine == nil {
+            if listed.isEmpty {
                 Text("No open rooms right now.")
                     .appText(.caption)
                     .foregroundStyle(Color.textSecondary)
                     .padding(.vertical, 12)
             }
-            ForEach(rooms) { room in
+            ForEach(listed) { room in
                 if let host = friend(room.hostID) {
                     RoomCard(
                         room: room,
                         host: host,
                         participants: room.participantIDs.compactMap(friend),
-                        isFeatured: mine == nil && room.id == rooms.first?.id
+                        isFeatured: yourSession == nil && room.id == listed.first?.id
                     )
                 }
             }
-            if clasp.isClasped && mine == nil && !rooms.isEmpty {
+            if clasp.isClasped && yourSession == nil && !listed.isEmpty {
                 Text("You're locked in. Unlock first to join someone else.")
                     .appText(.footnote)
                     .foregroundStyle(Color.textSecondary)
@@ -397,11 +436,17 @@ struct ElapsedText: View {
 /// Shares a link to Clasp, to invite someone.
 struct InviteLink: View {
     let title: LocalizedStringKey
+    var iconOnly = false
 
     var body: some View {
         ShareLink(item: AppConfig.shareURL, message: Text("I'm using Clasp to spend less time on my phone. Want to lock in with me?")) {
-            Label(title, systemImage: "person.badge.plus")
+            if iconOnly {
+                Image(systemName: "person.badge.plus")
+            } else {
+                Label(title, systemImage: "person.badge.plus")
+            }
         }
+        .accessibilityLabel(Text(title))
     }
 }
 

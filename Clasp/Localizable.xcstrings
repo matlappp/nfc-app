@@ -185,6 +185,9 @@
     "%lld in room" : {
 
     },
+    "%lld locked in" : {
+
+    },
     "%lld of %lld left" : {
       "localizations" : {
         "en" : {
@@ -218,6 +221,19 @@
       }
     },
     "%lldm" : {
+
+    },
+    "%lldm %llds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lldm %2$llds"
+          }
+        }
+      }
+    },
+    "%llds" : {
 
     },
     "0h" : {
@@ -575,6 +591,9 @@
     "Goal reached" : {
 
     },
+    "Going back does not unlock your apps" : {
+
+    },
     "Haptics" : {
 
     },
@@ -637,6 +656,9 @@
 
     },
     "Invitation from %@" : {
+
+    },
+    "Invite a friend" : {
 
     },
     "Invite friends" : {
@@ -705,6 +727,9 @@
     "Locked in" : {
 
     },
+    "Locked in for %@" : {
+
+    },
     "Locked in for %@, from %@ to %@" : {
       "localizations" : {
         "en" : {
@@ -743,6 +768,9 @@
 
     },
     "Meals" : {
+
+    },
+    "Members" : {
 
     },
     "Midnight – 6 AM" : {
@@ -852,6 +880,9 @@
     "No matching friends." : {
 
     },
+    "No members in this room." : {
+
+    },
     "No open rooms right now." : {
 
     },
@@ -865,6 +896,9 @@
 
     },
     "Noon – midnight" : {
+
+    },
+    "Not locked" : {
 
     },
     "Not locked in" : {
@@ -892,6 +926,9 @@
 
     },
     "Opens the mode so you can choose apps." : {
+
+    },
+    "Opens the room without ending your session" : {
 
     },
     "Opens the schedule." : {
@@ -1005,6 +1042,9 @@
     "Rest" : {
 
     },
+    "Room" : {
+
+    },
     "Rooms, challenges and friends" : {
 
     },
@@ -1071,9 +1111,6 @@
     "Sessions" : {
 
     },
-    "Set a locked-time goal with friends." : {
-
-    },
     "Settings" : {
 
     },
@@ -1107,9 +1144,6 @@
     "Solo sessions" : {
 
     },
-    "Start a challenge" : {
-
-    },
     "Start a room" : {
 
     },
@@ -1135,6 +1169,9 @@
 
     },
     "Status not shared" : {
+
+    },
+    "Status unavailable" : {
 
     },
     "Strict mode" : {
@@ -1179,6 +1216,9 @@
     "Tap to lock in" : {
 
     },
+    "Tap your Clasp card to unlock." : {
+
+    },
     "Tap your card and put your phone away for a while." : {
 
     },
@@ -1210,6 +1250,12 @@
 
     },
     "This removes your sessions, posts, cards, modes, schedules and settings. It can't be undone." : {
+
+    },
+    "This room has ended." : {
+
+    },
+    "This room is unavailable." : {
 
     },
     "This schedule is locking now. Unlock it with your card to change it." : {
@@ -1296,6 +1342,9 @@
     "Use an emergency unlock" : {
 
     },
+    "View room" : {
+
+    },
     "Walk" : {
 
     },
@@ -1369,10 +1418,19 @@
     "You're set." : {
 
     },
+    "You, %@" : {
+
+    },
     "Your Clasp card locks and unlocks your apps." : {
 
     },
     "Your desk, your notes, the view. Whatever shows what you did." : {
+
+    },
+    "Your elapsed time" : {
+
+    },
+    "Your elapsed time, %@" : {
 
     },
     "Your future, at this pace" : {

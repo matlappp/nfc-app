@@ -112,44 +112,6 @@ struct RoomCard: View {
     }
 }
 
-/// The room you started, while it's open. Unlocking closes it.
-struct MyRoomCard: View {
-    @Environment(ClaspController.self) private var clasp
-    let session: FocusSession
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            if let category = session.category {
-                RoomCategoryLabel(category: category)
-            }
-            Text(session.displayTitle)
-                .appText(.headline)
-                .lineLimit(2)
-            HStack(spacing: 7) {
-                Avatar(name: String(localized: "You"), style: .highlighted, size: 24)
-                Text("Your room")
-                    .appText(.caption)
-                Spacer(minLength: 6)
-                ElapsedText(since: session.startedAt)
-                    .appText(.title)
-            }
-            Text("Friends can join once Clasp has accounts.")
-                .appText(.footnote)
-                .foregroundStyle(Color.textSecondary)
-            HStack {
-                StartedText(at: session.startedAt)
-                Spacer()
-                Button("Scan to unlock") {
-                    Task { await clasp.unlock(session) }
-                }
-                .buttonStyle(.claspCompact)
-                .disabled(clasp.isScanning)
-            }
-        }
-        .roomSurface(SessionCategory.color(of: session.category))
-    }
-}
-
 /// "Join room", then a confirmation before the card scan.
 struct JoinRoomButton: View {
     @Environment(ClaspController.self) private var clasp
