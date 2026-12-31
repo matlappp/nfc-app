@@ -101,7 +101,7 @@ struct FeedView: View {
                         Text("^[\(lockedIn.count) friend](inflect: true) locked in")
                             .appText(.callout)
                     }
-                    Text("Rooms, challenges and friends")
+                    Text("Groups, challenges and friends")
                         .appText(.footnote)
                         .foregroundStyle(Color.textSecondary)
                 }
@@ -137,7 +137,7 @@ struct FeedView: View {
                 note: session.note,
                 photo: session.photo,
                 kudos: 0,
-                joinedFriendName: session.joinedFriendName
+                joinedFriendName: session.togetherWith
             )
         }
         return (mine + friendPosts).sorted { $0.startedAt.addingTimeInterval($0.duration) > $1.startedAt.addingTimeInterval($1.duration) }

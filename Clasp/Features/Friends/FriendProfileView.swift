@@ -3,9 +3,9 @@ import SwiftUI
 /// A friend: whether they're locked in, and the statistics they chose to share.
 struct FriendProfileView: View {
     let friend: Friend
-    /// The room they're in, and who started it.
-    var room: FocusRoom?
-    var host: Friend?
+    /// The group they're locking in with, and who started it.
+    var group: FriendGroup? = nil
+    var host: Friend? = nil
 
     var body: some View {
         ScrollView {
@@ -55,8 +55,8 @@ struct FriendProfileView: View {
                     .foregroundStyle(friend.isLockedIn ? Color.statusLive : Color.textSecondary)
             }
             Spacer(minLength: 6)
-            if friend.isLockedIn, let room, let host {
-                JoinRoomButton(room: room, host: host)
+            if friend.isLockedIn, let group {
+                JoinGroupButton(group: group, host: host)
             }
         }
     }

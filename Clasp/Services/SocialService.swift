@@ -26,15 +26,47 @@ struct Friend: Identifiable, Hashable {
     }
 }
 
-/// A room friends lock in together in. Open-ended: no planned goal or countdown.
-struct FocusRoom: Identifiable, Hashable {
-    let id: UUID
+/// A lock-in happening in a group right now.
+struct GroupLockIn: Hashable {
     var title: String
     var category: SessionCategory
     var hostID: Friend.ID
-    /// Everyone in the room, the host included.
+    /// Friends locked in with the group, the host included. You are not in this list.
     var participantIDs: [Friend.ID]
     var startedAt: Date
+}
+
+/// Friends you lock in with. The group stays when nobody is locked in.
+struct FriendGroup: Identifiable, Hashable {
+    let id: UUID
+    var name: String
+    /// Friends in the group, not including you.
+    var memberIDs: [Friend.ID]
+    /// The same people, by name, in the same order as `memberIDs`.
+    var memberNames: [String]
+    /// Nil when this group is not locking in together.
+    var live: GroupLockIn?
+    /// True for a group saved on this iPhone. Sample groups are not.
+    var isLocal: Bool
+
+    /// Members in order, skipping a name that wasn't stored.
+    var roster: [(id: Friend.ID, name: String)] {
+        memberIDs.enumerated().compactMap { index, id in
+            let stored = memberNames.indices.contains(index) ? memberNames[index] : ""
+            let name = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty else { return nil }
+            return (id, name)
+        }
+    }
+
+    /// "Maya, Emma and Noah".
+    var memberList: String {
+        let names = roster.map { entry in
+            entry.name.split(separator: " ").first.map(String.init) ?? entry.name
+        }
+        guard !names.isEmpty else { return String(localized: "No friends yet") }
+        return names.formatted(.list(type: .and, width: .short))
+    }
 }
 
 /// What a friend chose to share about their locked time.
@@ -82,20 +114,20 @@ struct FeedPost: Identifiable, Hashable {
     var joinedFriendName: String?
 }
 
-/// Where friends, their rooms and their posts come from.
+/// Where friends, their groups and their posts come from.
 ///
 /// Clasp has no accounts yet, so the app uses `SampleSocialService`.
 /// Swap in a service backed by your server or CloudKit when accounts exist.
 protocol SocialService {
     func friends() async throws -> [Friend]
-    /// Rooms friends have open now, the busiest first.
-    func rooms() async throws -> [FocusRoom]
+    /// Groups of friends, live ones first.
+    func groups() async throws -> [FriendGroup]
     func challengeInvites() async throws -> [ChallengeInvite]
     /// Friends' posts, newest first. Your own posts come from your sessions.
     func posts() async throws -> [FeedPost]
 }
 
-/// Example friends, rooms and posts that show how Clasp will look with people in it.
+/// Example friends, groups and posts that show how Clasp will look with people in it.
 struct SampleSocialService: SocialService {
     func friends() async throws -> [Friend] {
         let now = Date.now
@@ -128,16 +160,28 @@ struct SampleSocialService: SocialService {
         ]
     }
 
-    func rooms() async throws -> [FocusRoom] {
+    func groups() async throws -> [FriendGroup] {
         let now = Date.now
         return [
-            FocusRoom(
-                id: Self.id(201), title: "Orgo midterm review", category: .study, hostID: Self.id(1),
-                participantIDs: [Self.id(1), Self.id(6), Self.id(5)], startedAt: now.addingTimeInterval(-52 * 60)
+            // Maya, Emma and Noah are locking in together. They are not solo.
+            FriendGroup(
+                id: Self.id(201), name: "Orgo crew",
+                memberIDs: [Self.id(1), Self.id(6), Self.id(5)],
+                memberNames: ["Maya Chen", "Emma Wilson", "Noah Singh"],
+                live: GroupLockIn(
+                    title: "Orgo midterm review", category: .study, hostID: Self.id(1),
+                    participantIDs: [Self.id(1), Self.id(6), Self.id(5)],
+                    startedAt: now.addingTimeInterval(-52 * 60)
+                ),
+                isLocal: false
             ),
-            FocusRoom(
-                id: Self.id(202), title: "The Overstory", category: .reading, hostID: Self.id(4),
-                participantIDs: [Self.id(4)], startedAt: now.addingTimeInterval(-18 * 60)
+            // Sam isn't locked in, and Iris doesn't share her status. The group is idle.
+            FriendGroup(
+                id: Self.id(202), name: "Canal runs",
+                memberIDs: [Self.id(3), Self.id(7)],
+                memberNames: ["Sam Okafor", "Iris Bouchard"],
+                live: nil,
+                isLocal: false
             ),
         ]
     }

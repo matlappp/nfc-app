@@ -1,24 +1,23 @@
 import SwiftData
 import SwiftUI
 
-/// Friends: the room you're in, their open rooms and solo sessions, your challenges, and everyone you've added.
+/// Friends, in order: the group you're locking in with, your groups, solo sessions, challenges, and friends.
 struct FriendsHubView: View {
     @Environment(ClaspController.self) private var clasp
     @Query(sort: \FocusChallenge.createdAt) private var challenges: [FocusChallenge]
+    @Query(sort: \FocusGroup.createdAt) private var savedGroups: [FocusGroup]
     @Query private var sessions: [FocusSession]
     @AppStorage(AppStorageKey.answeredInvites) private var answeredInvites = ""
     @AppStorage(AppStorageKey.displayName) private var displayName = ""
 
     @State private var friends: [Friend] = []
-    @State private var rooms: [FocusRoom] = []
+    @State private var sampleGroups: [FriendGroup] = []
     @State private var invites: [ChallengeInvite] = []
     @State private var isSearching = false
     @State private var query = ""
     @State private var sheet: HubSheet?
-    /// The room screen to push. Set when a lock-in succeeds, and again from View room.
-    @State private var openRoomSessionID: UUID?
-    /// A room to start once its sheet has closed, so the scan and any error appear over this screen.
-    @State private var pendingRoom: (mode: BlockMode, lockIn: LockInContext)?
+    /// The group screen to push. Set when a lock-in succeeds, and from a group card.
+    @State private var route: GroupRoute?
     @FocusState private var searchIsFocused: Bool
 
     private let service: any SocialService = SampleSocialService()
@@ -27,16 +26,16 @@ struct FriendsHubView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 liveOverview
-                yourRoomSection
-                openRooms
-                if !soloFriends.isEmpty {
-                    soloSection
-                }
+                yourGroupSection
+                Rule()
+                groupsSection
+                Rule()
+                soloSection
                 Rule()
                 challengeSection
                 Rule()
                 directory
-                Text("Friends here are samples until Clasp has accounts.")
+                Text("Friends and sample groups stay here until Clasp has accounts. Groups you create stay on this iPhone.")
                     .appText(.footnote)
                     .foregroundStyle(Color.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -54,21 +53,24 @@ struct FriendsHubView: View {
                 InviteLink(title: "Add friend")
             }
         }
-        .navigationDestination(item: $openRoomSessionID) { id in
-            ActiveRoomView(sessionID: id, friends: friends, rooms: rooms)
+        .navigationDestination(item: $route) { route in
+            switch route {
+            case .session(let id):
+                GroupScreen(sessionID: id, friends: friends, sampleGroups: sampleGroups)
+            case .group(let id):
+                GroupScreen(groupID: id, friends: friends, sampleGroups: sampleGroups)
+            }
         }
         .onChange(of: clasp.activeSession?.id) { _, newID in
-            guard let session = clasp.activeSession, session.id == newID, session.isActive else { return }
-            guard session.isRoom == true || session.joinedFriendName != nil else { return }
-            openRoomSessionID = session.id
+            guard let session = clasp.activeSession, session.id == newID, session.isActive, session.isSharedLockIn else { return }
+            if case .group(let id) = route, id == session.groupID { return }
+            route = .session(session.id)
         }
-        .sheet(item: $sheet, onDismiss: startPendingRoom) { sheet in
+        .sheet(item: $sheet) { sheet in
             Group {
                 switch sheet {
-                case .startRoom:
-                    StartRoomView { mode, lockIn in
-                        pendingRoom = (mode, lockIn)
-                    }
+                case .newGroup:
+                    NewGroupView(friends: friends)
                 case .newChallenge:
                     NewChallengeView(friends: friends)
                 case .invite(let invite):
@@ -83,104 +85,105 @@ struct FriendsHubView: View {
 
     // MARK: - Sections
 
+    /// A count, not its own section. The five sections start underneath.
     private var liveOverview: some View {
-        HStack {
-            HStack(spacing: 7) {
-                Circle()
-                    .fill(Color.statusLive)
-                    .frame(width: 7, height: 7)
-                    .accessibilityHidden(true)
-                Text("^[\(friends.filter(\.isLockedIn).count) friend](inflect: true) locked in")
-                    .appText(.caption)
-                    .foregroundStyle(Color.textSecondary)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer()
-            Button {
-                sheet = .startRoom
-            } label: {
-                Label("Start room", systemImage: "plus")
-                    .labelStyle(.titleAndIcon)
-                    .appText(.caption)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(clasp.isClasped)
-            .opacity(clasp.isClasped ? 0.4 : 1)
-            .accessibilityIdentifier("friends.startRoom")
+        HStack(spacing: 7) {
+            Circle()
+                .fill(Color.statusLive)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+            Text("^[\(friends.filter(\.isLockedIn).count) friend](inflect: true) locked in")
+                .appText(.caption)
+                .foregroundStyle(Color.textSecondary)
         }
+        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The session you're in, once starting or joining a room has succeeded.
+    /// The session you're in, once locking in with a group has succeeded.
     private var yourSession: FocusSession? {
-        guard let session = clasp.activeSession, session.isActive else { return nil }
-        guard session.isRoom == true || session.joinedFriendName != nil else { return nil }
+        guard let session = clasp.activeSession, session.isActive, session.isSharedLockIn else { return nil }
         return session
     }
 
-    @ViewBuilder
-    private var yourRoomSection: some View {
-        if let session = yourSession {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeader("Your room")
-                YourRoomCard(room: RoomPresentation.make(
+    private var yourGroupSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader("Your group")
+            if let session = yourSession {
+                YourGroupCard(group: GroupPresentation.make(
+                    group: group(for: session),
                     session: session,
                     friends: friends,
-                    rooms: rooms,
                     viewerName: displayName
                 )) {
-                    openRoomSessionID = session.id
+                    route = .session(session.id)
                 }
+            } else {
+                Text("You're not locking in with a group.")
+                    .appText(.caption)
+                    .foregroundStyle(Color.textSecondary)
             }
         }
     }
 
-    /// Open rooms, without the one you just joined.
-    private var otherRooms: [FocusRoom] {
-        guard let name = yourSession?.joinedFriendName else { return rooms }
-        return rooms.filter { friend($0.hostID)?.name != name }
-    }
-
-    private var openRooms: some View {
-        let listed = otherRooms
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader("Open rooms") {
-                SectionCaption(text: Text("\(listed.count) open"))
-            }
-            if listed.isEmpty {
-                Text("No open rooms right now.")
-                    .appText(.caption)
-                    .foregroundStyle(Color.textSecondary)
-                    .padding(.vertical, 12)
-            }
-            ForEach(listed) { room in
-                if let host = friend(room.hostID) {
-                    RoomCard(
-                        room: room,
-                        host: host,
-                        participants: room.participantIDs.compactMap(friend),
-                        isFeatured: yourSession == nil && room.id == listed.first?.id
-                    )
+    private var groupsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionHeader("Groups") {
+                HStack(spacing: 8) {
+                    SectionCaption(text: Text(allGroups.count, format: .number))
+                    Button {
+                        sheet = .newGroup
+                    } label: {
+                        Label("New", systemImage: "plus")
+                            .labelStyle(.titleAndIcon)
+                            .appText(.caption)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("friends.newGroup")
                 }
             }
-            if clasp.isClasped && yourSession == nil && !listed.isEmpty {
-                Text("You're locked in. Unlock first to join someone else.")
+            if allGroups.isEmpty {
+                Text("Make a group with friends, then lock in together.")
+                    .appText(.caption)
+                    .foregroundStyle(Color.textSecondary)
+            } else if listedGroups.isEmpty {
+                Text("You're locking in with your only group.")
+                    .appText(.caption)
+                    .foregroundStyle(Color.textSecondary)
+            } else {
+                let firstLiveID = listedGroups.first { $0.live != nil }?.id
+                ForEach(listedGroups) { group in
+                    Button {
+                        route = .group(group.id)
+                    } label: {
+                        GroupCard(
+                            group: group,
+                            members: members(of: group),
+                            isFeatured: yourSession == nil && group.id == firstLiveID
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens the group")
+                }
+            }
+            if clasp.isClasped, !listedGroups.isEmpty {
+                Text("You're locked in. Unlock first to lock in with another group.")
                     .appText(.footnote)
                     .foregroundStyle(Color.textSecondary)
             }
         }
     }
 
-    /// Friends locked in on their own, rather than in a room.
-    private var soloFriends: [Friend] {
-        let inRooms = Set(rooms.flatMap(\.participantIDs))
-        return friends.filter { $0.isLockedIn && !inRooms.contains($0.id) }
-    }
-
     private var soloSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(soloFriends.count == 1 ? "Solo session" : "Solo sessions")
+            if soloFriends.isEmpty {
+                Text("No friends are locking in on their own.")
+                    .appText(.caption)
+                    .foregroundStyle(Color.textSecondary)
+            }
             ForEach(soloFriends) { friend in
                 if let session = friend.session {
                     NavigationLink {
@@ -245,7 +248,7 @@ struct FriendsHubView: View {
 
     private var directory: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeader("All friends") {
+            SectionHeader("Friends") {
                 HStack(spacing: 4) {
                     Text(friends.count, format: .number)
                         .appText(.caption)
@@ -297,6 +300,41 @@ struct FriendsHubView: View {
 
     // MARK: - Data
 
+    private var allGroups: [FriendGroup] {
+        let local = savedGroups.map(\.friendGroup)
+        let localIDs = Set(local.map(\.id))
+        let merged = local + sampleGroups.filter { !localIDs.contains($0.id) }
+        return merged.sorted { lhs, rhs in
+            let lhsLive = lhs.live != nil
+            let rhsLive = rhs.live != nil
+            if lhsLive != rhsLive { return lhsLive }
+            if let left = lhs.live, let right = rhs.live, left.participantIDs.count != right.participantIDs.count {
+                return left.participantIDs.count > right.participantIDs.count
+            }
+            return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+        }
+    }
+
+    /// Groups other than the one you're locking in with. That one is in Your group.
+    private var listedGroups: [FriendGroup] {
+        guard let session = yourSession else { return allGroups }
+        return allGroups.filter { group in
+            if let id = session.groupID { return group.id != id }
+            if let joined = session.joinedFriendName,
+               let hostID = group.live?.hostID,
+               friend(hostID)?.name == joined {
+                return false
+            }
+            return true
+        }
+    }
+
+    /// Friends locked in on their own, rather than with a group.
+    private var soloFriends: [Friend] {
+        let inGroups = Set(allGroups.compactMap(\.live).flatMap(\.participantIDs))
+        return friends.filter { $0.isLockedIn && !inGroups.contains($0.id) }
+    }
+
     private var visibleFriends: [Friend] {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
         let sorted = friends.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -311,33 +349,50 @@ struct FriendsHubView: View {
         friends.first { $0.id == id }
     }
 
+    private func members(of group: FriendGroup) -> [Friend] {
+        group.memberIDs.compactMap(friend)
+    }
+
+    private func group(for session: FocusSession) -> FriendGroup? {
+        if let id = session.groupID {
+            return allGroups.first { $0.id == id }
+        }
+        if let joined = session.joinedFriendName {
+            return allGroups.first { group in
+                guard let hostID = group.live?.hostID else { return false }
+                return friend(hostID)?.name == joined
+            }
+        }
+        return nil
+    }
+
     private func profile(_ friend: Friend) -> FriendProfileView {
-        let room = rooms.first { $0.participantIDs.contains(friend.id) }
-        return FriendProfileView(friend: friend, room: room, host: room.flatMap { self.friend($0.hostID) })
+        let group = allGroups.first { $0.live?.participantIDs.contains(friend.id) == true }
+        let host = group?.live.flatMap { self.friend($0.hostID) }
+        return FriendProfileView(friend: friend, group: group, host: host)
     }
 
     private func load() async {
         async let friends = service.friends()
-        async let rooms = service.rooms()
+        async let groups = service.groups()
         async let invites = service.challengeInvites()
         self.friends = (try? await friends) ?? []
-        self.rooms = (try? await rooms) ?? []
+        self.sampleGroups = (try? await groups) ?? []
         self.invites = (try? await invites) ?? []
     }
 
-    private func startPendingRoom() {
-        guard let room = pendingRoom else { return }
-        pendingRoom = nil
-        Task { await clasp.clasp(with: room.mode, for: room.lockIn) }
+    private enum GroupRoute: Hashable {
+        case session(UUID)
+        case group(UUID)
     }
 
     private enum HubSheet: Identifiable {
-        case startRoom, newChallenge
+        case newGroup, newChallenge
         case invite(ChallengeInvite)
 
         var id: String {
             switch self {
-            case .startRoom: "start-room"
+            case .newGroup: "new-group"
             case .newChallenge: "new-challenge"
             case .invite(let invite): invite.id.uuidString
             }

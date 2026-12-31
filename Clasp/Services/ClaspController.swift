@@ -4,12 +4,14 @@ import Foundation
 import Observation
 import SwiftData
 
-/// What a lock-in from the friends hub is for, beyond the mode: your room, or a friend's.
+/// What a lock-in from the friends hub is for, beyond the mode: a group you start, or one you join.
 struct LockInContext: Equatable {
     var title: String?
     var category: SessionCategory?
     var joinedFriendName: String?
-    /// True for a room you're starting.
+    var groupID: UUID?
+    var groupName: String?
+    /// True only for a room started before groups existed.
     var isRoom = false
 }
 
@@ -62,7 +64,7 @@ final class ClaspController {
 
     // MARK: - Lock in and unlock
 
-    /// Scans a paired card, then shields the mode's apps. Pass a context to start a room or join one.
+    /// Scans a paired card, then shields the mode's apps. Pass a context to lock in with a group.
     /// Returns true when the apps locked.
     @discardableResult
     func clasp(with mode: BlockMode, for lockIn: LockInContext? = nil) async -> Bool {
@@ -91,7 +93,9 @@ final class ClaspController {
                 category: lockIn?.category,
                 title: lockIn?.title,
                 joinedFriendName: lockIn?.joinedFriendName,
-                isRoom: lockIn?.isRoom
+                isRoom: lockIn?.isRoom,
+                groupID: lockIn?.groupID,
+                groupName: lockIn?.groupName
             )
             context.insert(session)
             save()
@@ -265,7 +269,7 @@ final class ClaspController {
         emergencyReleasesLeft = countEmergencyReleasesLeft()
     }
 
-    /// Deletes sessions, cards, modes, schedules, challenges and preferences. Not available while locked in.
+    /// Deletes sessions, cards, modes, schedules, challenges, groups and preferences. Not available while locked in.
     func eraseAllData() {
         guard !isLockedIn else { return }
         screenTime.removeShields()
@@ -282,6 +286,7 @@ final class ClaspController {
             try context.delete(model: BlockMode.self)
             try context.delete(model: FocusSchedule.self)
             try context.delete(model: FocusChallenge.self)
+            try context.delete(model: FocusGroup.self)
         } catch {
             assertionFailure("Couldn't erase data: \(error)")
         }

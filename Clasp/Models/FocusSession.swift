@@ -29,8 +29,12 @@ final class FocusSession {
     var postedAt: Date?
     /// Set when the session joined a friend's.
     var joinedFriendName: String?
-    /// True when you started it as a room for friends to join.
+    /// True when you started it as a room, before groups existed.
     var isRoom: Bool?
+    /// The group this lock-in belongs to. Nil for a session from Home.
+    var groupID: UUID?
+    /// The group's name, kept so history still reads right if the group is deleted.
+    var groupName: String?
 
     init(
         id: UUID = UUID(),
@@ -43,7 +47,9 @@ final class FocusSession {
         category: SessionCategory? = nil,
         title: String? = nil,
         joinedFriendName: String? = nil,
-        isRoom: Bool? = nil
+        isRoom: Bool? = nil,
+        groupID: UUID? = nil,
+        groupName: String? = nil
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -56,11 +62,29 @@ final class FocusSession {
         self.title = title
         self.joinedFriendName = joinedFriendName
         self.isRoom = isRoom
+        self.groupID = groupID
+        self.groupName = groupName
     }
 
     var isActive: Bool { endedAt == nil }
     var isScheduled: Bool { scheduleID != nil }
     var isPosted: Bool { postedAt != nil }
+
+    /// A lock-in with a group, including a room started before groups existed.
+    var isSharedLockIn: Bool {
+        groupID != nil || isRoom == true || !(joinedFriendName ?? "").isEmpty
+    }
+
+    /// The group name when this session has one, otherwise the friend it joined.
+    var togetherWith: String? {
+        if let groupName = groupName?.trimmingCharacters(in: .whitespacesAndNewlines), !groupName.isEmpty {
+            return groupName
+        }
+        if let joinedFriendName = joinedFriendName?.trimmingCharacters(in: .whitespacesAndNewlines), !joinedFriendName.isEmpty {
+            return joinedFriendName
+        }
+        return nil
+    }
 
     var category: SessionCategory? {
         get { SessionCategory(stored: categoryRawValue) }

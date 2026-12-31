@@ -10,7 +10,7 @@ Clasp is an iPhone app that locks distracting apps until you tap a Clasp NFC car
 
 - `Clasp/App/`: `ClaspApp` (`@main`, the SwiftData schema, the debug demo), `RootView` (onboarding or tabs, the post sheet, the error alert), `MainTabView` (Home, Schedules, Feed, Stats), `AppConfig` (URLs and limits). Settings opens as a sheet from the gear on Home.
 - `Clasp/DesignSystem/`: tokens (`Spacing`, `Radius`, `Color.textPrimary`…, whose values are the Theme color sets in the asset catalog), `AppTextStyle` with `.appText(_:)` (Poppins Medium, the only weight bundled), button styles, `ScreenStyle` (`.claspTitle`, `.claspPage`, `.claspForm`, `.claspSheet`), `Panel`, `SectionHeader`, `Rule`, `Avatar`, `ClaspCard`, brand marks (`ClaspGlyph`, `ClaspWordmark`; the editable SVGs are in `Brand/` and copied into the asset catalog), category tiles and colors, `PostPhoto`.
-- `Clasp/Features/<Feature>/`: Home, Schedules, Feed (posts, leaderboard), Friends (the hub pushed from the Feed: open rooms, solo sessions, challenges, friends and their profiles), Stats, Session (the sheet to describe and post a session), Settings, Onboarding.
+- `Clasp/Features/<Feature>/`: Home, Schedules, Feed (posts, leaderboard), Friends (the hub pushed from the Feed: groups, solo sessions, challenges, friends and their profiles), Stats, Session (the sheet to describe and post a session), Settings, Onboarding.
 - `Clasp/Models/`: SwiftData models (`FocusSession`, `FocusSchedule`, `PairedCard`, `BlockMode`, `FocusChallenge`), `SessionCategory`, and `Preferences.swift` (`AppStorageKey`, `AppDefaults`).
 - `Clasp/Services/`: `ClaspController` (lock in, unlock, pairing, schedules; the one place that decides shields), `ScreenTimeService` (applies them), `ScheduleMonitoring` (hands schedules to DeviceActivity), `CardReader` (Core NFC), `ClaspCardLink`, `FocusStats`, `ReminderService`, `SocialService`.
 - `Clasp/Utilities/`: `DurationFormat`, `Weekdays`, `PhotoProcessing`, haptics.
@@ -25,10 +25,10 @@ Clasp is an iPhone app that locks distracting apps until you tap a Clasp NFC car
 - Schedules: `ScheduleMonitoring` saves the enabled schedules to the App Group and asks DeviceActivity for daily intervals. An overnight schedule becomes two, split at midnight. `ScheduleMonitor` checks the schedule's real times before it locks or unlocks, and logs each start and end in the App Group. The app turns that log into sessions, then makes shields and sessions match the clock, which covers missed callbacks and the simulator, where DeviceActivity never fires.
 - App Group: the `APP_GROUP_IDENTIFIER` build setting feeds the entitlements and the `ClaspAppGroup` Info.plist key, which `AppGroup` reads.
 - Cards carry an NDEF URI record `clasp://card/<ID>`. IDs are 6 to 64 characters of A–Z, 0–9 and "-". To accept `https://<host>/card/<ID>` too, add the host to `AppConfig.cardHosts`.
-- Debug builds accept any NDEF tag as a card (ID `DEV-` plus a hash). Without NFC, as in the simulator, they use `SimulatedCardReader`, which always reads `SIMULATED-CARD`. Settings has Practice (“Try without a card”), compiled out of release builds: scans, rooms and lock-ins work before a card exists. Apps are shielded only when Screen Time is allowed and the mode has apps. It can't be turned off while locked in.
+- Debug builds accept any NDEF tag as a card (ID `DEV-` plus a hash). Without NFC, as in the simulator, they use `SimulatedCardReader`, which always reads `SIMULATED-CARD`. Settings has Practice (“Try without a card”), compiled out of release builds: scans, groups and lock-ins work before a card exists. Apps are shielded only when Screen Time is allowed and the mode has apps. It can't be turned off while locked in.
 - Keep a lock honest. While locked in, the last card can't be removed, the active mode can't be edited or deleted, Erase is off and strict mode can't be turned off. A schedule that's locking can't be edited, turned off or deleted. Unlocking early needs the card, and the schedule then stays unlocked until its next run. Strict mode stops apps being deleted. Emergency unlocks are limited per month (`AppConfig`).
 - When a session ends, `ClaspController.sessionToReview` opens the post sheet: a title, details, a category and a photo, which feed Stats and the Feed.
-- Rooms: "Start room" in the friends hub locks in like Home does, with `LockInContext(isRoom: true)`, and the room is open until you unlock. Joining a friend's room sets the session's title, category and `joinedFriendName`. A challenge counts your own locked time since it was created.
+- Groups: the friends hub has five sections, in order: Your group, Groups, Solo sessions, Challenges and Friends. New group saves a group of friends on this iPhone. Lock in from a group uses `LockInContext(groupID:groupName:)`, the same card scan as Home, and the group stays up until you unlock. Joining a live group sets the session's title, category, `groupID` and `joinedFriendName`. A group you're locking in with can't be deleted. A challenge counts your own locked time since it was created.
 - Errors: `ClaspController.presentedError` shows over the screen on top. Give every sheet `.claspSheet()` (or `.claspErrorAlert()`), or an error raised behind it closes it.
 - Never end a session on launch because authorization looks off: the status loads late.
 - Wording: people "lock in" and "unlock", and get "emergency unlocks". Code keeps older names such as `clasp(with:)`, `release()` and `isClasped`.
@@ -76,7 +76,7 @@ xcodebuild -project Clasp.xcodeproj -scheme Clasp \
 ## Placeholders
 
 - `AppConfig` URLs point to example.com.
-- `SampleSocialService` returns sample friends, open rooms, posts, challenge invitations and shared stats until Clasp has accounts. Kudos, rooms and challenges work only on this iPhone for now.
+- `SampleSocialService` returns sample friends, groups, posts, challenge invitations and shared stats until Clasp has accounts. Kudos, groups and challenges work only on this iPhone for now. Groups you create are saved on the iPhone.
 
 ## Skills
 

@@ -32,7 +32,7 @@ struct ClaspSecondaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Small filled button for an action inside a card or row, like Join room.
+/// Small filled button for an action inside a card or row, like Join group.
 struct ClaspCompactButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -70,7 +70,7 @@ extension ButtonStyle where Self == ClaspSecondaryButtonStyle {
             .buttonStyle(.claspPrimary)
         Button("Later") {}
             .buttonStyle(.claspSecondary)
-        Button("Join room") {}
+        Button("Join group") {}
             .buttonStyle(.claspCompact)
         Button("Disabled") {}
             .buttonStyle(.claspPrimary)

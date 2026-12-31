@@ -147,8 +147,8 @@ struct HomeView: View {
     }
 
     private func lockedDetail(_ session: FocusSession) -> Text {
-        if let friend = session.joinedFriendName {
-            return Text("\(session.modeName) with \(friend) · since \(session.startedAt, format: .dateTime.hour().minute())")
+        if let together = session.togetherWith {
+            return Text("\(session.modeName) with \(together) · since \(session.startedAt, format: .dateTime.hour().minute())")
         }
         return Text("\(session.modeName) · since \(session.startedAt, format: .dateTime.hour().minute())")
     }
@@ -254,7 +254,7 @@ struct HomeView: View {
         if clasp.isClasped { return .lockedIn }
         if !clasp.scheduledSessions.isEmpty { return .scheduled }
         #if DEBUG
-        // Practice skips the card and Screen Time gates so rooms and lock-ins can be tried first.
+        // Practice skips the card and Screen Time gates so groups and lock-ins can be tried first.
         if practiceCard {
             return currentMode == nil ? .needsApps : .ready
         }

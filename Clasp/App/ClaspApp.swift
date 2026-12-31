@@ -28,7 +28,7 @@ struct ClaspApp: App {
     }
 
     static let schema = Schema([
-        FocusSession.self, PairedCard.self, BlockMode.self, FocusSchedule.self, FocusChallenge.self,
+        FocusSession.self, PairedCard.self, BlockMode.self, FocusSchedule.self, FocusChallenge.self, FocusGroup.self,
     ])
 
     private static func makeContainer() -> ModelContainer {

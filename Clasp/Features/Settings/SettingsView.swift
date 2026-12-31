@@ -80,7 +80,7 @@ struct SettingsView: View {
             if clasp.isLockedIn && practiceCard {
                 Text("Unlock before turning this off. Scans stand in for your card until then.")
             } else {
-                Text("Scans, rooms and lock-ins work without a Clasp card. Apps lock only when Screen Time is on and the mode has apps. Turn this off when your card arrives.")
+                Text("Scans, groups and lock-ins work without a Clasp card. Apps lock only when Screen Time is on and the mode has apps. Turn this off when your card arrives.")
             }
         }
     }

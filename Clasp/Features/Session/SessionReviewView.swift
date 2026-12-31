@@ -79,7 +79,7 @@ struct SessionReviewView: View {
                 duration: session.duration(),
                 category: category,
                 caption: MosaicCaption.text(title: title, note: note),
-                joinedFriendName: session.joinedFriendName
+                joinedFriendName: session.togetherWith
             )
             if session.endedWithEmergency {
                 Text("Ended with an emergency unlock")
