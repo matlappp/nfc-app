@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Friends' posts and your own, newest first, with the way into the friends hub.
+/// Friends' posts and your own, newest first.
 struct FeedView: View {
     @Query(filter: #Predicate<FocusSession> { $0.postedAt != nil }, sort: \FocusSession.startedAt, order: .reverse)
     private var myPosts: [FocusSession]
@@ -10,7 +10,6 @@ struct FeedView: View {
     @State private var friends: [Friend] = []
     @State private var friendPosts: [FeedPost] = []
     @State private var kudosGiven: Set<UUID> = []
-    @State private var showsFriends = false
     @State private var editingSession: FocusSession?
     @State private var compactMosaic = false
 
@@ -20,7 +19,6 @@ struct FeedView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
-                    friendsButton
                     ForEach(posts) { post in
                         FeedPostCard(
                             post: post,
@@ -59,18 +57,12 @@ struct FeedView: View {
                     InviteLink(title: "Invite friends")
                 }
             }
-            .navigationDestination(isPresented: $showsFriends) {
-                FriendsHubView()
-            }
             .sheet(item: $editingSession) { session in
                 SessionReviewView(session: session, isJustFinished: false)
                     .claspSheet()
             }
             .task {
                 await load()
-                #if DEBUG
-                if DemoLaunch.current == .friends { showsFriends = true }
-                #endif
             }
             .refreshable {
                 await load()
@@ -82,39 +74,6 @@ struct FeedView: View {
         } action: { width in
             compactMosaic = width > 0 && width <= 370
         }
-    }
-
-    // MARK: - Sections
-
-    private var friendsButton: some View {
-        let lockedIn = friends.filter(\.isLockedIn)
-        return Button {
-            showsFriends = true
-        } label: {
-            HStack(spacing: 10) {
-                AvatarStack(friends: Array(lockedIn.prefix(3)))
-                VStack(alignment: .leading, spacing: 2) {
-                    if lockedIn.isEmpty {
-                        Text("No friends locked in")
-                            .appText(.callout)
-                    } else {
-                        Text("^[\(lockedIn.count) friend](inflect: true) locked in")
-                            .appText(.callout)
-                    }
-                    Text("Groups, challenges and friends")
-                        .appText(.footnote)
-                        .foregroundStyle(Color.textSecondary)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.caption)
-                    .foregroundStyle(Color.textSecondary)
-            }
-            .foregroundStyle(Color.textPrimary)
-            .contentShape(.rect)
-        }
-        .buttonStyle(PressableButtonStyle())
-        .accessibilityIdentifier("feed.friends")
     }
 
     // MARK: - Data
@@ -168,26 +127,6 @@ struct FeedView: View {
         } else {
             kudosGiven.insert(post.id)
         }
-    }
-}
-
-/// Up to three overlapping avatars, the first on top.
-private struct AvatarStack: View {
-    let friends: [Friend]
-
-    var body: some View {
-        HStack(spacing: -6) {
-            if friends.isEmpty {
-                Avatar(name: "", style: .muted)
-            }
-            ForEach(Array(friends.enumerated()), id: \.element.id) { index, friend in
-                Avatar(name: friend.name, style: .tinted(SessionCategory.color(of: friend.session?.category)))
-                    .background(Color.surfaceBase, in: .circle)
-                    .overlay(Circle().stroke(Color.surfaceBase, lineWidth: 2))
-                    .zIndex(Double(friends.count - index))
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 

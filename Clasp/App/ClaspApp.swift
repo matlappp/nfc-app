@@ -53,7 +53,7 @@ struct ClaspApp: App {
 ///     xcrun simctl launch booted <bundle ID> -ClaspDemo ready -hasCompletedOnboarding YES -ClaspTab stats -ClaspStats breakdown -ClaspScope week
 ///
 /// `-ClaspDemo` takes `ready`, `locked` (a session from Home), `scheduled` (a schedule running now),
-/// `review` (the post sheet for the last session) or `friends` (the friends hub, with `-ClaspTab feed`).
+/// `review` (the post sheet for the last session) or `friends` (the Groups tab).
 enum DemoLaunch: String {
     case ready, locked, scheduled, review, friends
 

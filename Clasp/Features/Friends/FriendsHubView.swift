@@ -23,6 +23,12 @@ struct FriendsHubView: View {
     private let service: any SocialService = SampleSocialService()
 
     var body: some View {
+        NavigationStack {
+            hub
+        }
+    }
+
+    private var hub: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 liveOverview
@@ -47,7 +53,7 @@ struct FriendsHubView: View {
         .scrollDismissesKeyboard(.interactively)
         .foregroundStyle(Color.textPrimary)
         .claspPage()
-        .claspTitle(Text("Friends"), large: true)
+        .claspTitle(Text("Groups"), large: true)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 InviteLink(title: "Add friend")
@@ -506,8 +512,6 @@ struct InviteLink: View {
 }
 
 #Preview {
-    NavigationStack {
-        FriendsHubView()
-    }
-    .previewEnvironment()
+    FriendsHubView()
+        .previewEnvironment()
 }
